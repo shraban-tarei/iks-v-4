@@ -11,13 +11,9 @@ const mysql = require('mysql2/promise');
 const multer = require('multer');
 const cloudinary = require('cloudinary').v2;
 const path = require('path');
-const fs = require('fs');
-const os = require('os');
-const crypto = require('crypto');
 
 const app = express();
 const PORT = Number(process.env.PORT || 3000);
-app.set('trust proxy', 1);
 
 // =====================================================
 // 1. ENVIRONMENT CONFIGURATION
@@ -58,8 +54,8 @@ const db = mysql.createPool({
         rejectUnauthorized: true
     },
     waitForConnections: true,
-    connectionLimit: Math.max(5, Math.min(40, Number(process.env.DB_CONNECTION_LIMIT) || 20)),
-    queueLimit: Math.max(50, Math.min(1000, Number(process.env.DB_QUEUE_LIMIT) || 250)),
+    connectionLimit: 10,
+    queueLimit: 0,
     enableKeepAlive: true,
     keepAliveInitialDelay: 0,
     timezone: 'Z'
@@ -76,19 +72,74 @@ app.use(helmet({
     }
 }));
 
+// Only explicitly configured origins may read the API cross-origin.
+// Same-origin production requests do not need CORS headers.
+const allowedOrigins = new Set(
+    String(process.env.ALLOWED_ORIGIN || '')
+        .split(',')
+        .map(origin => origin.trim())
+        .filter(Boolean)
+);
+
+app.set('trust proxy', process.env.TRUST_PROXY === 'true' ? 1 : false);
+
 app.use(cors({
-    origin: process.env.ALLOWED_ORIGIN || true
+    origin(origin, callback) {
+        if (!origin || allowedOrigins.has(origin)) return callback(null, true);
+        return callback(null, false);
+    },
+    methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+    allowedHeaders: ['Content-Type', 'Authorization'],
+    maxAge: 600
 }));
 
-app.use(express.json({ limit: '1mb' }));
-app.use(express.urlencoded({ extended: true, limit: '1mb' }));
+app.use(express.json({ limit: '1mb', strict: true }));
+app.use(express.urlencoded({ extended: false, limit: '1mb', parameterLimit: 50 }));
 
-app.use(rateLimit({
+const globalLimiter = rateLimit({
     windowMs: 15 * 60 * 1000,
-    limit: 3000,
+    limit: 50000000,
     standardHeaders: 'draft-7',
-    legacyHeaders: false
-}));
+    legacyHeaders: false,
+
+    skip: (req) =>
+        process.env.NODE_ENV === 'development' &&
+        (
+            req.ip === '127.0.0.1' ||
+            req.ip === '::1' ||
+            req.ip === '::ffff:127.0.0.1'
+        ),
+
+    message: {
+        error: 'Too many requests. Please try again later.'
+    }
+});
+
+app.use(globalLimiter);
+
+const loginLimiter = rateLimit({
+    windowMs: 15 * 60 * 1000,
+    limit: 10,
+    standardHeaders: 'draft-7',
+    legacyHeaders: false,
+    message: { error: 'Too many sign-in attempts. Please wait 15 minutes before trying again.' }
+});
+
+const registrationLimiter = rateLimit({
+    windowMs: 60 * 60 * 1000,
+    limit: 10,
+    standardHeaders: 'draft-7',
+    legacyHeaders: false,
+    message: { error: 'Too many account creation attempts. Please try again later.' }
+});
+
+const assistantLimiter = rateLimit({
+    windowMs: 60 * 1000,
+    limit: 20,
+    standardHeaders: 'draft-7',
+    legacyHeaders: false,
+    message: { error: 'Too many AI messages. Please wait a minute and try again.' }
+});
 
 // =====================================================
 // 4. CLOUDINARY AND FILE UPLOAD
@@ -100,68 +151,58 @@ cloudinary.config({
     api_secret: process.env.CLOUDINARY_API_SECRET
 });
 
+const acceptedUploadTypes = new Set([
+    'image/jpeg',
+    'image/png',
+    'image/webp',
+    'image/gif',
+    'video/mp4',
+    'video/webm',
+    'application/pdf'
+]);
+
 const upload = multer({
-    storage: multer.diskStorage({
-        destination: os.tmpdir(),
-        filename: (_req, _file, callback) => {
-            callback(null, `habitup-${Date.now()}-${crypto.randomBytes(12).toString('hex')}`);
-        }
-    }),
+    storage: multer.memoryStorage(),
     limits: {
         fileSize: 100 * 1024 * 1024,
-        files: 1
+        files: 1,
+        fields: 20,
+        parts: 25
+    },
+    fileFilter(req, file, callback) {
+        if (!acceptedUploadTypes.has(file.mimetype)) {
+            const error = new Error('Unsupported file type. Upload JPG, PNG, WEBP, GIF, MP4, WEBM or PDF files.');
+            error.status = 415;
+            return callback(error);
+        }
+        callback(null, true);
     }
 });
 
-// Always remove temporary upload files after the response, including validation failures.
-function cleanupUploadedFile(req, res, next) {
-    if (!req.file?.path) return next();
-    let cleaned = false;
-    const cleanup = () => {
-        if (cleaned) return;
-        cleaned = true;
-        fs.promises.unlink(req.file.path).catch(() => {});
-    };
-    res.once('finish', cleanup);
-    res.once('close', cleanup);
-    next();
-}
-
 async function cloudUpload(file, folder) {
-    if (!file || !file.path) {
-        throw new Error('File is missing.');
+    if (!file || !Buffer.isBuffer(file.buffer)) {
+        throw new Error('Uploaded file buffer is missing.');
     }
 
-    const allowed = [
-        'image/jpeg',
-        'image/png',
-        'image/webp',
-        'image/gif',
-        'video/mp4',
-        'video/webm',
-        'application/pdf'
-    ];
-
-    if (!allowed.includes(file.mimetype)) {
-        throw new Error('Unsupported file type.');
+    if (!acceptedUploadTypes.has(file.mimetype)) {
+        throw new Error('Unsupported file type. Use an image, MP4/WebM video or PDF.');
     }
 
+    // Upload the Multer memory buffer as a stream. This avoids building a large
+    // base64 data URI in memory and works for profile photos and other media.
     return new Promise((resolve, reject) => {
-        const cloudStream = cloudinary.uploader.upload_stream({
+        const stream = cloudinary.uploader.upload_stream({
             folder: `ravenshaw-iks/${folder}`,
             resource_type: 'auto'
         }, (error, result) => {
-            if (error) reject(error);
-            else resolve(result);
+            if (error) return reject(error);
+            if (!result || !result.secure_url) {
+                return reject(new Error('Cloudinary returned no secure URL.'));
+            }
+            resolve(result);
         });
 
-        const source = fs.createReadStream(file.path);
-        source.once('error', error => {
-            cloudStream.destroy(error);
-            reject(error);
-        });
-        cloudStream.once('error', reject);
-        source.pipe(cloudStream);
+        stream.end(file.buffer);
     });
 }
 
@@ -197,7 +238,17 @@ const departments = [
     'Mathematics',
     'Statistics',
     'Psychology',
-    'Journalism and Mass Communication'
+    'Journalism and Mass Communication (JMC)',
+    'International Studies',
+    'Political Science',
+    'Rural Development',
+    'Sociology',
+    'Computer Applications',
+    'Electronics and Telecommunications',
+    'Information Science and Technology',
+    'Hindi',
+    'Sanskrit',
+    'Others',
 ];
 
 const validRoll = /^\d{2}[A-Z]{3}\d{3}$/;
@@ -269,13 +320,72 @@ const only = (...roles) => (req, res, next) => {
     next();
 };
 
-const memberOnly = only('admin', 'faculty', 'student');
+const memberOnly = only('admin', 'faculty', 'student', 'hod');
 
 // =====================================================
 // 7. REGISTRATION
 // =====================================================
 
-app.post('/api/auth/register', asyncRoute(async (req, res) => {
+app.post('/api/assistant/chat', auth, assistantLimiter, asyncRoute(async (req, res) => {
+    const apiKey = process.env.GEMINI_API_KEY;
+    if (!apiKey) {
+        return res.status(503).json({
+            error: 'The portal AI assistant is not configured yet. The administrator must add GEMINI_API_KEY to the server .env file.'
+        });
+    }
+
+    const incoming = Array.isArray(req.body?.messages) ? req.body.messages.slice(-12) : [];
+    const contents = [];
+    for (const item of incoming) {
+        const role = item?.role === 'model' ? 'model' : 'user';
+        const text = Array.isArray(item?.parts)
+            ? item.parts.map(part => String(part?.text || '')).join(' ').trim().slice(0, 4000)
+            : '';
+        if (!text) continue;
+        contents.push({ role, parts: [{ text }] });
+    }
+    if (!contents.length || contents[contents.length - 1].role !== 'user') {
+        return res.status(400).json({ error: 'Type a message before sending.' });
+    }
+
+    const model = String(process.env.GEMINI_MODEL || 'gemini-2.5-flash').replace(/[^a-zA-Z0-9._-]/g, '');
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 45000);
+    try {
+        const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            signal: controller.signal,
+            body: JSON.stringify({
+                systemInstruction: {
+                    parts: [{ text: 'You are Ravenshaw AI, the helpful personal AI assistant built into the Ravenshaw University IKS Portal. Be clear, respectful, accurate, and supportive. Help with learning, writing, programming, university portal guidance, and general questions. Do not claim to be an official university authority or invent university policies, exam dates, marks, or personal records. If unsure, say so.' }]
+                },
+                contents,
+                generationConfig: { temperature: 0.7, maxOutputTokens: 2048 }
+            })
+        });
+        const result = await response.json().catch(() => ({}));
+        if (!response.ok) {
+            const message = result?.error?.message || 'The AI service could not complete your request.';
+            return res.status(response.status === 429 ? 429 : 502).json({ error: message.slice(0, 500) });
+        }
+        const reply = (result?.candidates?.[0]?.content?.parts || [])
+            .map(part => part.text || '')
+            .join('\n')
+            .trim();
+        if (!reply) return res.status(502).json({ error: 'The AI service returned an empty response. Please try again.' });
+        res.json({ reply });
+    } catch (error) {
+        const message = error.name === 'AbortError'
+            ? 'The AI assistant took too long to respond. Please try again.'
+            : 'Could not connect to the AI service. Please try again later.';
+        res.status(502).json({ error: message });
+    } finally {
+        clearTimeout(timeout);
+    }
+}));
+
+app.post('/api/auth/register', registrationLimiter, asyncRoute(async (req, res) => {
     const {
         fullName,
         phone,
@@ -289,8 +399,10 @@ app.post('/api/auth/register', asyncRoute(async (req, res) => {
     const mobile = String(phone || '').trim();
     const roll = String(rollNo || '').trim().toUpperCase();
 
-    const accountRole =
-        requestedRole === 'guest' ? 'guest' : 'student';
+    // Privileged roles are provisioned by an administrator, never self-selected.\n    const allowedRegistrationRoles = ['student', 'guest'];
+    const accountRole = allowedRegistrationRoles.includes(requestedRole)
+        ? requestedRole
+        : 'student';
 
     if (
         name.length < 2 ||
@@ -347,13 +459,13 @@ app.post('/api/auth/register', asyncRoute(async (req, res) => {
 // 8. LOGIN
 // =====================================================
 
-app.post('/api/auth/login', asyncRoute(async (req, res) => {
+app.post('/api/auth/login', loginLimiter, asyncRoute(async (req, res) => {
     const { phone, password, role } = req.body;
 
     if (
         !phone ||
         typeof password !== 'string' ||
-        !['student', 'faculty', 'guest', 'admin'].includes(role)
+        !['student', 'faculty', 'guest', 'hod', 'admin'].includes(role)
     ) {
         return res.status(400).json({
             error: 'Enter valid login details.'
@@ -453,75 +565,37 @@ app.get('/api/auth/me', auth, asyncRoute(async (req, res) => {
 // =====================================================
 
 app.get('/api/profiles', optionalAuth, asyncRoute(async (req, res) => {
-    const q = `%${String(req.query.q || '').trim().slice(0, 80)}%`;
+    const term = String(req.query.q || '').trim().slice(0, 80);
+    if (term.length < 2) return res.json([]);
 
+    const like = `%${term}%`;
     const [rows] = await db.execute(
         `SELECT id, full_name, role, department, roll_no, avatar_url
          FROM users
-         WHERE full_name LIKE ? OR department LIKE ? OR roll_no LIKE ?
+         WHERE LOWER(full_name) LIKE LOWER(?)
+            OR LOWER(COALESCE(department, '')) LIKE LOWER(?)
+            OR LOWER(COALESCE(roll_no, '')) LIKE LOWER(?)
          ORDER BY full_name
-         LIMIT 30`,
-        [q, q, q]
+         LIMIT 50`,
+        [like, like, like]
     );
 
     res.json(rows);
 }));
 
-app.get('/api/profiles/:id/activity', optionalAuth, asyncRoute(async (req, res) => {
+// Public profile details for the dedicated profile page.
+app.get('/api/profiles/:id', optionalAuth, asyncRoute(async (req, res) => {
     const profileId = Number(req.params.id);
-
     if (!Number.isSafeInteger(profileId) || profileId < 1) {
         return res.status(400).json({ error: 'Invalid profile.' });
     }
-
-    const [profiles] = await db.execute(
-        `SELECT id, full_name, role, department, avatar_url, created_at
+    const [rows] = await db.execute(
+        `SELECT id, full_name, role, department, roll_no, semester, avatar_url, created_at
          FROM users WHERE id = ? LIMIT 1`,
         [profileId]
     );
-
-    if (!profiles.length) {
-        return res.status(404).json({ error: 'Profile not found.' });
-    }
-
-    const [posts] = await db.execute(
-        `SELECT id, kind, category, title, body, media_url, created_at
-         FROM posts
-         WHERE admin_id = ?
-         ORDER BY created_at DESC
-         LIMIT 40`,
-        [profileId]
-    );
-
-    const [activities] = await db.execute(
-        `SELECT 'comment' AS activity_type,
-                c.comment_text AS detail,
-                p.title AS post_title,
-                c.created_at
-         FROM comments c
-         JOIN posts p ON p.id = c.post_id
-         WHERE c.user_id = ?
-
-         UNION ALL
-
-         SELECT 'like' AS activity_type,
-                'Liked a post' AS detail,
-                p.title AS post_title,
-                pr.created_at
-         FROM post_reactions pr
-         JOIN posts p ON p.id = pr.post_id
-         WHERE pr.user_id = ?
-
-         ORDER BY created_at DESC
-         LIMIT 30`,
-        [profileId, profileId]
-    );
-
-    res.json({
-        profile: profiles[0],
-        posts,
-        activities
-    });
+    if (!rows.length) return res.status(404).json({ error: 'Profile not found.' });
+    res.json(rows[0]);
 }));
 
 // =====================================================
@@ -532,20 +606,49 @@ app.post(
     '/api/profile/avatar',
     auth,
     upload.single('file'),
-    cleanupUploadedFile,
     asyncRoute(async (req, res) => {
-        if (!req.file || !req.file.mimetype.startsWith('image/')) {
-            return res.status(400).json({ error: 'Choose an image.' });
+        if (!req.file || !String(req.file.mimetype || '').startsWith('image/')) {
+            return res.status(400).json({ error: 'Choose a valid image file.' });
         }
 
-        const file = await cloudUpload(req.file, 'profiles');
+        if (req.file.size > 10 * 1024 * 1024) {
+            return res.status(413).json({ error: 'Profile photo must be 10 MB or smaller.' });
+        }
+
+        const missingCloudinaryConfig = [
+            'CLOUDINARY_CLOUD_NAME',
+            'CLOUDINARY_API_KEY',
+            'CLOUDINARY_API_SECRET'
+        ].filter(key => !process.env[key]);
+
+        if (missingCloudinaryConfig.length) {
+            console.error('Profile photo upload unavailable: missing Cloudinary environment configuration.');
+            return res.status(503).json({
+                error: 'Profile photo upload is not configured on the server. The administrator must add CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY and CLOUDINARY_API_SECRET to the hosting environment, then restart the service.'
+            });
+        }
+
+        let uploaded;
+        try {
+            uploaded = await cloudUpload(req.file, 'profiles');
+        } catch (uploadError) {
+            console.error('Profile photo upload failed:', {
+                message: uploadError.message,
+                http_code: uploadError.http_code,
+                name: uploadError.name,
+                code: uploadError.code
+            });
+            return res.status(502).json({
+                error: 'Cloudinary could not save this profile photo. Check the Cloudinary account credentials and upload permissions in the hosting environment, then try again.'
+            });
+        }
 
         await db.execute(
             'UPDATE users SET avatar_url = ? WHERE id = ?',
-            [file.secure_url, req.user.id]
+            [uploaded.secure_url, req.user.id]
         );
 
-        res.json({ avatarUrl: file.secure_url });
+        res.json({ avatarUrl: uploaded.secure_url });
     })
 );
 
@@ -602,7 +705,6 @@ app.post(
     auth,
     only('admin', 'faculty'),
     upload.single('file'),
-    cleanupUploadedFile,
     asyncRoute(async (req, res) => {
         const { kind, title, body, category } = req.body;
 
@@ -649,7 +751,7 @@ app.post(
             [
                 req.user.id,
                 kind,
-                kind === 'video' ? String(category || 'Other').slice(0, 80) : null,
+                category ? String(category).slice(0, 80) : null,
                 String(title).trim(),
                 body || null,
                 url
@@ -1115,11 +1217,10 @@ app.get('/api/messages/conversations', auth, asyncRoute(async (req, res) => {
             WHERE sender_id = ? OR receiver_id = ?
          ) p
          JOIN users u ON u.id = p.other_user_id
-         WHERE (? = 'faculty' OR u.role = 'faculty')
          GROUP BY p.other_user_id, u.full_name, u.avatar_url
          ORDER BY latest_message_at DESC
          LIMIT 100`,
-        [req.user.id, req.user.id, req.user.id, req.user.role]
+        [req.user.id, req.user.id, req.user.id]
     );
 
     res.json(rows);
@@ -1134,9 +1235,8 @@ app.get('/api/messages/unread', auth, asyncRoute(async (req, res) => {
            ON r.user_id = m.receiver_id
           AND r.sender_id = m.sender_id
          WHERE m.receiver_id = ?
-           AND m.id > COALESCE(r.last_read_message_id, 0)
-           AND (? = 'faculty' OR sender.role = 'faculty')`,
-        [req.user.id, req.user.role]
+           AND m.id > COALESCE(r.last_read_message_id, 0)`,
+        [req.user.id]
     );
 
     res.json({ count: Number(rows[0]?.count || 0) });
@@ -1154,11 +1254,10 @@ app.get('/api/messages/unread/senders', auth, asyncRoute(async (req, res) => {
           AND r.sender_id = m.sender_id
          WHERE m.receiver_id = ?
            AND m.id > COALESCE(r.last_read_message_id, 0)
-           AND (? = 'faculty' OR u.role = 'faculty')
          GROUP BY m.sender_id, u.full_name, u.avatar_url
          ORDER BY latest_message_at DESC
          LIMIT 50`,
-        [req.user.id, req.user.role]
+        [req.user.id]
     );
 
     res.json(rows);
@@ -1183,9 +1282,6 @@ app.post('/api/messages/read/:senderId', auth, asyncRoute(async (req, res) => {
     );
     if (!senderRows.length) {
         return res.status(404).json({ error: 'Profile not found.' });
-    }
-    if (req.user.role !== 'faculty' && senderRows[0].role !== 'faculty') {
-        return res.status(403).json({ error: 'You can message faculty profiles only.' });
     }
     const [rows] = await db.execute(
         `SELECT COALESCE(MAX(id), 0) AS last_id
@@ -1229,9 +1325,6 @@ app.get('/api/messages', auth, asyncRoute(async (req, res) => {
     if (!targetRows.length) {
         return res.status(404).json({ error: 'Profile not found.' });
     }
-    if (req.user.role !== 'faculty' && targetRows[0].role !== 'faculty') {
-        return res.status(403).json({ error: 'You can message faculty profiles only.' });
-    }
     const [rows] = await db.execute(
         `SELECT m.id, m.sender_id, m.receiver_id,
                 m.message_text, m.photo_url, m.created_at,
@@ -1255,7 +1348,6 @@ app.post(
     '/api/messages',
     auth,
     upload.single('file'),
-    cleanupUploadedFile,
     asyncRoute(async (req, res) => {
         const receiverId = Number(req.body.receiverId);
         const message = String(req.body.message || '').trim().slice(0, 3000);
@@ -1278,9 +1370,6 @@ app.post(
 
         if (!target.length) {
             return res.status(404).json({ error: 'Profile not found.' });
-        }
-        if (req.user.role !== 'faculty' && target[0].role !== 'faculty') {
-            return res.status(403).json({ error: 'You can message faculty profiles only.' });
         }
         const uploaded = req.file
             ? await cloudUpload(req.file, 'messages')
@@ -1384,9 +1473,11 @@ app.get('/api/search', optionalAuth, asyncRoute(async (req, res) => {
     const [profiles] = await db.execute(
         `SELECT id, full_name, role, department, roll_no, avatar_url
          FROM users
-         WHERE full_name LIKE ? OR department LIKE ? OR roll_no LIKE ?
+         WHERE LOWER(full_name) LIKE LOWER(?)
+            OR LOWER(COALESCE(department, '')) LIKE LOWER(?)
+            OR LOWER(COALESCE(roll_no, '')) LIKE LOWER(?)
          ORDER BY full_name
-         LIMIT 30`,
+         LIMIT 50`,
         [like, like, like]
     );
 
@@ -1417,7 +1508,7 @@ const habitupCategories = [
     ['chakra-healing', 'Chakra Healing', 'Educational content about chakra traditions.'],
     ['overcoming-limerence', 'Overcoming Limerence', 'Learning resources about attachment and emotional wellbeing.'],
     ['rewire-your-brain', 'Rewire Your Brain', 'Learning about habits, attention and neuroplasticity.'],
-    ['engite', 'Engite', 'HabitUp community learning and activities.'],
+    ['engite', 'Ignite', 'HabitUp community learning and activities.'],
     ['self-hypnosis', 'Self-Hypnosis', 'Educational self-hypnosis resources.'],
     ['eft', 'EFT (Emotional Freedom Technique)', 'Educational resources about EFT tapping.'],
     ['trauma-release', 'Trauma Release', 'Wellbeing resources and supportive learning.'],
@@ -1434,7 +1525,6 @@ app.post(
     auth,
     only('admin', 'faculty'),
     upload.single('file'),
-    cleanupUploadedFile,
     asyncRoute(async (req, res) => {
         const { title, body, category } = req.body;
         const categorySlug = String(category || '').trim();
@@ -1569,6 +1659,23 @@ app.get('/api/habitup/faculty', auth, asyncRoute(async (req, res) => {
          ORDER BY full_name
          LIMIT 50`,
         [term, term]
+    );
+    res.json(rows);
+}));
+
+// HabitUp messaging directory: every signed-in account can find another
+// registered member. The sender's own account is excluded; messages remain
+// private to the two participants through the authenticated message routes.
+app.get('/api/habitup/people', auth, asyncRoute(async (req, res) => {
+    const term = `%${String(req.query.q || '').trim().slice(0, 80)}%`;
+    const [rows] = await db.execute(
+        `SELECT id, full_name, role, department, avatar_url
+         FROM users
+         WHERE id <> ?
+           AND (full_name LIKE ? OR department LIKE ? OR roll_no LIKE ?)
+         ORDER BY full_name
+         LIMIT 50`,
+        [req.user.id, term, term, term]
     );
     res.json(rows);
 }));
@@ -1991,6 +2098,132 @@ app.get('/api/health', asyncRoute(async (req, res) => {
     });
 }));
 
+
+// =====================================================
+// PUBLIC HOMEPAGE SEARCH
+// Searches public RUIKS posts before using Wikipedia as a fallback.
+// Private messages, user accounts and restricted portal data are excluded.
+// =====================================================
+
+const homepageSearchCache = new Map();
+
+app.get('/api/home-search', asyncRoute(async (req, res) => {
+    const query = String(req.query.q || '').trim().slice(0, 120);
+    const homepageMatches = Math.max(0, Math.min(100, Number(req.query.homepageMatches) || 0));
+
+    if (query.length < 2) {
+        return res.status(400).json({ error: 'Enter at least two characters to search.' });
+    }
+
+    const cacheKey = query.toLocaleLowerCase();
+    const cached = homepageSearchCache.get(cacheKey);
+    if (cached && cached.expiresAt > Date.now()) {
+        return res.json(cached.data);
+    }
+
+    const terms = [...new Set(
+        query.toLocaleLowerCase().match(/[a-z0-9\u00c0-\u024f\u0b00-\u0b7f]+/g) || []
+    )].filter(term => term.length > 1).slice(0, 8);
+
+    // Public posts are the only database content included in public search.
+    const [posts] = await db.execute(
+        `SELECT id, kind, category, title, body, media_url, created_at
+         FROM posts
+         ORDER BY created_at DESC
+         LIMIT 500`
+    );
+
+    const localResults = posts.map(post => {
+        const title = String(post.title || '');
+        const body = String(post.body || '');
+        const category = String(post.category || '');
+        const haystack = `${title} ${body} ${category}`.toLocaleLowerCase();
+        const matched = terms.filter(term => haystack.includes(term));
+        const titleMatches = terms.filter(term => title.toLocaleLowerCase().includes(term));
+        return {
+            post,
+            score: matched.length + titleMatches.length * 2,
+            matchedCount: matched.length
+        };
+    }).filter(item => item.matchedCount > 0)
+      .sort((a, b) => b.score - a.score || new Date(b.post.created_at) - new Date(a.post.created_at))
+      .slice(0, 10)
+      .map(({ post }) => ({
+          id: post.id,
+          title: post.title,
+          description: String(post.body || '').slice(0, 500),
+          category: post.category || post.kind,
+          image: post.kind === 'photo' ? post.media_url : null,
+          url: null,
+          source: 'Ravenshaw IKS',
+          kind: post.kind
+      }));
+
+    if (localResults.length) {
+        const data = { source: 'ruiks', results: localResults };
+        homepageSearchCache.set(cacheKey, { data, expiresAt: Date.now() + 3 * 60 * 1000 });
+        return res.json(data);
+    }
+
+    // If the public homepage itself has a match, do not replace it with external results.
+    if (homepageMatches > 0) {
+        return res.json({ source: 'homepage', results: [] });
+    }
+
+    // Automatic fallback: Wikipedia is queried only when no relevant RUIKS result exists.
+    const wikiUrl = new URL('https://en.wikipedia.org/w/api.php');
+    wikiUrl.search = new URLSearchParams({
+        action: 'query',
+        generator: 'search',
+        gsrsearch: query,
+        gsrnamespace: '0',
+        gsrlimit: '6',
+        prop: 'extracts|pageimages|info',
+        exintro: '1',
+        explaintext: '1',
+        exchars: '900',
+        piprop: 'thumbnail',
+        pithumbsize: '480',
+        inprop: 'url',
+        format: 'json',
+        formatversion: '2'
+    }).toString();
+
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 6000);
+
+    try {
+        const wikiResponse = await fetch(wikiUrl, {
+            signal: controller.signal,
+            headers: { 'User-Agent': 'RavenshawIKSPortal/1.0 (public homepage search)' }
+        });
+        if (!wikiResponse.ok) throw new Error(`Wikipedia returned ${wikiResponse.status}`);
+        const wikiData = await wikiResponse.json();
+        const pages = wikiData.query?.pages || [];
+        const results = pages.map(page => ({
+            title: page.title,
+            description: page.extract || 'Open the article to read more.',
+            image: page.thumbnail?.source || null,
+            url: page.fullurl || `https://en.wikipedia.org/?curid=${page.pageid}`,
+            source: 'Wikipedia'
+        }));
+
+        const data = { source: 'wikipedia', results };
+        homepageSearchCache.set(cacheKey, { data, expiresAt: Date.now() + 10 * 60 * 1000 });
+        if (homepageSearchCache.size > 200) {
+            const firstKey = homepageSearchCache.keys().next().value;
+            homepageSearchCache.delete(firstKey);
+        }
+        res.json(data);
+    } catch (error) {
+        res.status(502).json({
+            error: 'No matching RUIKS content was found, and the external search is temporarily unavailable.'
+        });
+    } finally {
+        clearTimeout(timeout);
+    }
+}));
+
 // =====================================================
 // 21. STATIC FRONTEND
 // =====================================================
@@ -2005,7 +2238,17 @@ app.get(['/', '/index.html'], (req, res, next) => {
     next();
 });
 
-app.use(express.static(path.join(__dirname, '..', 'public')));
+app.use(express.static(path.join(__dirname, '..', 'public'), {
+    index: false,
+    maxAge: '7d',
+    etag: true,
+    lastModified: true,
+    setHeaders(res, filePath) {
+        if (/\\.(?:js|css)$/i.test(filePath)) {
+            res.setHeader('Cache-Control', 'public, max-age=3600, must-revalidate');
+        }
+    }
+}));
 
 app.get('*', (req, res, next) => {
     if (req.path.startsWith('/api/')) return next();
@@ -2042,8 +2285,16 @@ app.use((error, req, res, next) => {
     }
 
     if (error instanceof multer.MulterError) {
-        return res.status(400).json({
-            error: 'File upload error.'
+        return res.status(error.code === 'LIMIT_FILE_SIZE' ? 413 : 400).json({
+            error: error.code === 'LIMIT_FILE_COUNT'
+                ? 'Please upload one file at a time.'
+                : 'The selected file could not be processed. Check its format and size, then try again.'
+        });
+    }
+
+    if (error.code === 'ER_DUP_ENTRY') {
+        return res.status(409).json({
+            error: 'An account with this phone number or roll number already exists.'
         });
     }
 
@@ -2065,7 +2316,7 @@ async function startServer() {
         await db.query(
             `ALTER TABLE users
              MODIFY COLUMN role
-             ENUM('admin','student','faculty','guest')
+             ENUM('admin','student','faculty','guest','hod')
              NOT NULL DEFAULT 'student'`
         );
 
@@ -2144,20 +2395,6 @@ async function startServer() {
         await ensureColumn('direct_messages', 'photo_url', 'TEXT NULL');
         await ensureColumn('direct_messages', 'message_text', 'TEXT NULL');
         await ensureColumn('direct_messages', 'created_at', 'TIMESTAMP DEFAULT CURRENT_TIMESTAMP');
-
-        // Add the reverse lookup index used by inbox/unread queries. This is additive
-        // and does not alter or remove any existing message records.
-        const [messageIndexes] = await db.query(
-            `SELECT INDEX_NAME FROM information_schema.STATISTICS
-             WHERE TABLE_SCHEMA = DATABASE()
-               AND TABLE_NAME = 'direct_messages'
-               AND INDEX_NAME = 'idx_dm_receiver_sender_id'`
-        );
-        if (!messageIndexes.length) {
-            await db.query(
-                'ALTER TABLE direct_messages ADD INDEX idx_dm_receiver_sender_id (receiver_id, sender_id, id)'
-            );
-        }
 
         await db.query(`
             CREATE TABLE IF NOT EXISTS message_reads (

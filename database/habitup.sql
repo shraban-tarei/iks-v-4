@@ -77,7 +77,7 @@ VALUES
 ('rewire-your-brain', 'Rewire Your Brain',
  'Learning resources about habits, attention and neuroplasticity.', 8),
 
-('engite', 'Engite',
+('engite', 'Ignite',
  'HabitUp category and resources.', 9),
 
 ('self-hypnosis', 'Self-Hypnosis',

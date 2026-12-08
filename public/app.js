@@ -22,20 +22,49 @@ let initialized = false;
 let activePage = 'Home';
 let activeConversation = null;
 let refreshTimer = null;
+let assistantHistory = [];
 
 let activeHabitCategory = null;
 let activeMediaFilter = 'all';
 let lightboxItems = [];
 let lightboxIndex = 0;
+let activeHabitPhoto = null;
 
 const $ = selector => document.querySelector(selector);
 
 const departments = [
-    'Odia', 'English', 'History', 'BCA', 'MCA', 'BBA', 'MBA',
-    'ITM', 'Computer Science', 'Economics', 'Zoology', 'Botany',
-    'Microbiology', 'Education', 'Physics', 'Chemistry', 'Commerce',
-    'Philosophy', 'Mathematics', 'Statistics', 'Psychology',
-    'Journalism and Mass Communication'
+    'Odia',
+    'English',
+    'History',
+    'BCA',
+    'MCA',
+    'BBA',
+    'MBA',
+    'ITM',
+    'Computer Science',
+    'Economics',
+    'Zoology',
+    'Botany',
+    'Microbiology',
+    'Education',
+    'Physics',
+    'Chemistry',
+    'Commerce',
+    'Philosophy',
+    'Mathematics',
+    'Statistics',
+    'Psychology',
+    'Journalism and Mass Communication (JMC)',
+    'International Studies',
+    'Political Science',
+    'Rural Development',
+    'Sociology',
+    'Computer Applications',
+    'Electronics and Telecommunications',
+    'Information Science and Technology',
+    'Hindi',
+    'Sanskrit',
+    'Others',
 ];
 
 /* =========================================================
@@ -51,7 +80,7 @@ const HABITUP_CATEGORIES = [
     { title: 'Chakra Healing', slug: 'chakra-healing', icon: '🔆', odiaTitle: 'ଚକ୍ର ଧାରଣା: ଯୋଗ ପରମ୍ପରାର ଏକ ଅଧ୍ୟୟନ', image: 'https://images.unsplash.com/photo-1518837695005-2083093ee35b?auto=format&fit=crop&w=1400&q=85', odiaIntro: 'ଚକ୍ର ଧାରଣା ଭାରତୀୟ ଯୋଗ ଓ ତାନ୍ତ୍ରିକ ପରମ୍ପରାର କିଛି ଗ୍ରନ୍ଥରେ ମିଳୁଥିବା ଏକ ପ୍ରତୀକାତ୍ମକ ଶରୀର-ମାନଚିତ୍ର। ଏହାକୁ ବିଭିନ୍ନ ପରମ୍ପରାରେ ଭିନ୍ନ ଭାବରେ ବ୍ୟାଖ୍ୟା କରାଯାଇଛି। ଏହି ବିଷୟକୁ ଐତିହାସିକ, ସାଂସ୍କୃତିକ ଓ ଦାର୍ଶନିକ ଦୃଷ୍ଟିରୁ ଅଧ୍ୟୟନ କରିବା ଉଚିତ। ରଙ୍ଗ, ପ୍ରତୀକ, ଧ୍ୟାନ ଓ ଆତ୍ମପର୍ଯ୍ୟବେକ୍ଷଣ କେତେକ ଅଭ୍ୟାସର ଅଂଶ ହୋଇପାରେ। କିନ୍ତୁ ଚକ୍ର ଅଭ୍ୟାସ ଶାରୀରିକ ରୋଗ ସୁସ୍ଥ କରେ କିମ୍ବା ଶରୀରରେ ମାପିପାରିବା ଶକ୍ତିକେନ୍ଦ୍ର ଅଛି ବୋଲି ପ୍ରମାଣିତ ଦାବି କରିବା ଠିକ୍ ନୁହେଁ। ଏହାକୁ ବିଶ୍ୱାସ, ପରମ୍ପରା ଓ ବ୍ୟକ୍ତିଗତ ଅନୁଭବର ଅଧ୍ୟୟନ ଭାବେ ନିଅନ୍ତୁ।' },
     { title: 'Overcoming Limerence', slug: 'overcoming-limerence', icon: '💚', odiaTitle: 'ଅତ୍ୟଧିକ ଆସକ୍ତିରୁ ସନ୍ତୁଳନକୁ', image: 'https://images.unsplash.com/photo-1516589178581-6cd7833ae3b2?auto=format&fit=crop&w=1400&q=85', odiaIntro: 'ଲିମେରେନ୍ସ ଶବ୍ଦଟି କେତେକ ମନୋବୈଜ୍ଞାନିକ ଆଲୋଚନାରେ ଜଣେ ବ୍ୟକ୍ତି ପ୍ରତି ଅତ୍ୟଧିକ ଚିନ୍ତା, ଆଶା ଓ ଭାବନାତ୍ମକ ଆସକ୍ତିକୁ ବୁଝାଇବା ପାଇଁ ବ୍ୟବହୃତ ହୁଏ। ଏହାକୁ ନିଜେ ନିଜର ରୋଗ ନିର୍ଣ୍ଣୟ ଭାବେ ଧରିବା ଉଚିତ ନୁହେଁ। ଯଦି ଏପରି ଚିନ୍ତା ପଢ଼ା, ନିଦ୍ରା, ସମ୍ପର୍କ କିମ୍ବା ଦୈନନ୍ଦିନ କାମକୁ ପ୍ରଭାବିତ କରୁଛି, ତେବେ ନିଜ ଅନୁଭବକୁ ଲେଖିବା, ସୀମା ନିର୍ଦ୍ଧାରଣ କରିବା, ସୋସିଆଲ୍ ମିଡିଆ ଯାଞ୍ଚ କମାଇବା ଓ ନିଜ ରୁଚିରେ ସମୟ ଦେବା ସହାୟକ ହୋଇପାରେ। ଅନ୍ୟ ବ୍ୟକ୍ତିଙ୍କ ସ୍ୱାଧୀନତା ଓ ସମ୍ମତିକୁ ସମ୍ମାନ କରିବା ଆବଶ୍ୟକ। ଦୁଃଖ ଦୀର୍ଘସ୍ଥାୟୀ ହେଲେ କାଉନସେଲରଙ୍କ ସହ କଥା ହୁଅନ୍ତୁ।' },
     { title: 'Rewire Your Brain', slug: 'rewire-your-brain', icon: '🧠', odiaTitle: 'ମସ୍ତିଷ୍କର ଶିକ୍ଷଣ ଓ ନୂଆ ଅଭ୍ୟାସ', image: 'https://images.unsplash.com/photo-1559757175-0eb30cd8c063?auto=format&fit=crop&w=1400&q=85', odiaIntro: 'ମସ୍ତିଷ୍କର ନ୍ୟୁରୋପ୍ଲାଷ୍ଟିସିଟି ମାନେ ଅନୁଭବ, ଅଭ୍ୟାସ ଓ ଶିକ୍ଷା ଅନୁସାରେ ସ୍ନାୟୁ ଜାଲରେ ପରିବର୍ତ୍ତନ ହେବାର କ୍ଷମତା। ଏହି ଧାରଣା ଆମକୁ ମନେ ପକାଏ ଯେ ନୂଆ କୌଶଳ ଶିଖିବା, ଭାଷା ଅଭ୍ୟାସ, ସଙ୍ଗୀତ, ଗଣିତ କିମ୍ବା ନିୟମିତ ପଢ଼ା ଧୀରେ ଧୀରେ ଉନ୍ନତ ହୋଇପାରେ। ଏହା ତୁରନ୍ତ ମସ୍ତିଷ୍କ ବଦଳାଇଦେବାର ଜାଦୁ ନୁହେଁ। ଛୋଟ ଲକ୍ଷ୍ୟ, ପୁନରାବୃତ୍ତି, ପର୍ଯ୍ୟାପ୍ତ ନିଦ୍ରା, ବିରତି ଓ ଭୁଲରୁ ଶିଖିବା ଏହି ପ୍ରକ୍ରିୟାକୁ ସହାୟତା କରେ। ନିଜର ଅଗ୍ରଗତିକୁ ସପ୍ତାହକୁ ଥରେ ଲେଖନ୍ତୁ ଏବଂ ଅନ୍ୟଙ୍କ ସହ ତୁଳନା ନକରି ନିଜ ପୂର୍ବ ଅବସ୍ଥା ସହ ତୁଳନା କରନ୍ତୁ।' },
-    { title: 'Engite', slug: 'engite', icon: '🔥', odiaTitle: 'ଉତ୍ସାହ, ପ୍ରେରଣା ଓ ଲକ୍ଷ୍ୟ ନିର୍ମାଣ', image: 'https://images.unsplash.com/photo-1492684223066-81342ee5ff30?auto=format&fit=crop&w=1400&q=85', odiaIntro: 'ଏହି ବିଭାଗରେ ଉତ୍ସାହକୁ ଦୀର୍ଘସ୍ଥାୟୀ କାର୍ଯ୍ୟରେ ପରିଣତ କରିବା ବିଷୟରେ ଆଲୋଚନା ହେବ। ପ୍ରେରଣା ସବୁଦିନ ସମାନ ରହେନାହିଁ; ତେଣୁ ଛୋଟ ଲକ୍ଷ୍ୟ, ସ୍ପଷ୍ଟ ସମୟସୀମା ଓ ଦୈନିକ ଅଭ୍ୟାସ ଅଧିକ ଉପଯୋଗୀ। ଛାତ୍ରଛାତ୍ରୀ ଏକ ସପ୍ତାହର ଲକ୍ଷ୍ୟ ଲେଖି ତାହାକୁ ଦିନକୁ ଦିନ ଭାଗ କରିପାରନ୍ତି। ନିଜକୁ ଅତ୍ୟଧିକ ଚାପ ଦେବା ବଦଳରେ ସଫଳତା ଓ ବିଫଳତା ଉଭୟରୁ ଶିଖନ୍ତୁ। ବିଶ୍ରାମ, ସହଯୋଗ ଓ ବାସ୍ତବ ଆଶା ମଧ୍ୟ ଉତ୍ପାଦକତାର ଅଂଶ। ପ୍ରେରଣାଦାୟକ କଥାକୁ କାର୍ଯ୍ୟଯୋଜନା ସହ ଯୋଡ଼ିଲେ ଏହା ଦୈନନ୍ଦିନ ଜୀବନରେ ଅର୍ଥପୂର୍ଣ୍ଣ ହୁଏ।' },
+    { title: 'Ignite', slug: 'engite', icon: '🔥', odiaTitle: 'ଉତ୍ସାହ, ପ୍ରେରଣା ଓ ଲକ୍ଷ୍ୟ ନିର୍ମାଣ', image: 'https://images.unsplash.com/photo-1492684223066-81342ee5ff30?auto=format&fit=crop&w=1400&q=85', odiaIntro: 'ଏହି ବିଭାଗରେ ଉତ୍ସାହକୁ ଦୀର୍ଘସ୍ଥାୟୀ କାର୍ଯ୍ୟରେ ପରିଣତ କରିବା ବିଷୟରେ ଆଲୋଚନା ହେବ। ପ୍ରେରଣା ସବୁଦିନ ସମାନ ରହେନାହିଁ; ତେଣୁ ଛୋଟ ଲକ୍ଷ୍ୟ, ସ୍ପଷ୍ଟ ସମୟସୀମା ଓ ଦୈନିକ ଅଭ୍ୟାସ ଅଧିକ ଉପଯୋଗୀ। ଛାତ୍ରଛାତ୍ରୀ ଏକ ସପ୍ତାହର ଲକ୍ଷ୍ୟ ଲେଖି ତାହାକୁ ଦିନକୁ ଦିନ ଭାଗ କରିପାରନ୍ତି। ନିଜକୁ ଅତ୍ୟଧିକ ଚାପ ଦେବା ବଦଳରେ ସଫଳତା ଓ ବିଫଳତା ଉଭୟରୁ ଶିଖନ୍ତୁ। ବିଶ୍ରାମ, ସହଯୋଗ ଓ ବାସ୍ତବ ଆଶା ମଧ୍ୟ ଉତ୍ପାଦକତାର ଅଂଶ। ପ୍ରେରଣାଦାୟକ କଥାକୁ କାର୍ଯ୍ୟଯୋଜନା ସହ ଯୋଡ଼ିଲେ ଏହା ଦୈନନ୍ଦିନ ଜୀବନରେ ଅର୍ଥପୂର୍ଣ୍ଣ ହୁଏ।' },
     { title: 'Self-Hypnosis', slug: 'self-hypnosis', icon: '✨', odiaTitle: 'ସେଲ୍ଫ-ହିପ୍ନୋସିସ୍: ଧ୍ୟାନ ଓ କଳ୍ପନାର ଅଭ୍ୟାସ', image: 'https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=1400&q=85', odiaIntro: 'ସେଲ୍ଫ-ହିପ୍ନୋସିସ୍ ଶବ୍ଦଟି ଶାନ୍ତ ଧ୍ୟାନ, ନିର୍ଦ୍ଦେଶିତ କଳ୍ପନା ଓ ଧ୍ୟାନ କେନ୍ଦ୍ରିତ କରିବାର କିଛି ପ୍ରକ୍ରିୟାକୁ ବୁଝାଇପାରେ। ଏହାର ଅର୍ଥ ନିଜ ଉପରେ ନିୟନ୍ତ୍ରଣ ହରାଇବା ନୁହେଁ। କେତେକ ଲୋକ ଏହାକୁ ମଞ୍ଚଭୀତି କିମ୍ବା ପ୍ରଦର୍ଶନ ପୂର୍ବରୁ ମନକୁ ଶାନ୍ତ କରିବା ପାଇଁ ଅଭ୍ୟାସ କରନ୍ତି, କିନ୍ତୁ ପ୍ରଭାବ ବ୍ୟକ୍ତିଭେଦେ ଭିନ୍ନ ହୋଇପାରେ। ସରଳ ନିର୍ଦ୍ଦେଶିତ ଅଭ୍ୟାସ କରିବାବେଳେ ସୁରକ୍ଷିତ ସ୍ଥାନ ବାଛନ୍ତୁ, ଗାଡ଼ି ଚଳାଇବା ସମୟରେ କେବେ କରନ୍ତୁ ନାହିଁ ଏବଂ ଅସୁବିଧା ହେଲେ ବନ୍ଦ କରନ୍ତୁ। ଏହା ଚିକିତ୍ସାର ବିକଳ୍ପ ନୁହେଁ; ମନୋସ୍ୱାସ୍ଥ୍ୟ ସମସ୍ୟା ପାଇଁ ଯୋଗ୍ୟ ବିଶେଷଜ୍ଞଙ୍କୁ ଦେଖନ୍ତୁ।' },
     { title: 'EFT (Emotional Freedom Technique)', slug: 'eft', icon: '🤲', odiaTitle: 'ଇଏଫ୍ଟି: ଭାବନାକୁ ଚିହ୍ନିବା ଓ ଆତ୍ମପର୍ଯ୍ୟବେକ୍ଷଣ', image: 'https://images.unsplash.com/photo-1511895426328-dc8714191300?auto=format&fit=crop&w=1400&q=85', odiaIntro: 'ଇମୋସନାଲ୍ ଫ୍ରିଡମ୍ ଟେକ୍ନିକ୍ ବା EFT କେତେକ ସ୍ୱୟଂସହାୟତା ଗୋଷ୍ଠୀରେ ଟ୍ୟାପିଂ ଓ ଭାବନାକୁ ଶବ୍ଦରେ ବ୍ୟକ୍ତ କରିବା ସହ ଯୋଡ଼ାଯାଏ। ଏହାର ବୈଜ୍ଞାନିକ ପ୍ରମାଣ ସୀମିତ ଓ ଭିନ୍ନ ମାନର; ତେଣୁ ଏହାକୁ ସମସ୍ତ ସମସ୍ୟାର ନିଶ୍ଚିତ ଉପଚାର ବୋଲି ଧରିବା ଉଚିତ ନୁହେଁ। ଏହି ବିଭାଗରେ ଭାବନାକୁ ଚିହ୍ନିବା, ଚାପର କାରଣ ଲେଖିବା, ସୁରକ୍ଷିତ ଭାବରେ ନିଜକୁ ସାନ୍ତ୍ୱନା ଦେବା ଓ ଆବଶ୍ୟକ ସମୟରେ ସହାୟତା ମାଗିବା ଶିଖାଯିବ। ଟ୍ୟାପିଂ କରିବାରେ ଅସୁବିଧା ଲାଗିଲେ ଏହା କରିବା ଆବଶ୍ୟକ ନାହିଁ। ଗଭୀର ମନୋକଷ୍ଟ ଥିଲେ ପ୍ରଶିକ୍ଷିତ କାଉନସେଲରଙ୍କ ସହ ଯୋଗାଯୋଗ କରନ୍ତୁ।' },
     { title: 'Trauma Release', slug: 'trauma-release', icon: '🕊️', odiaTitle: 'ଆଘାତ ପରବର୍ତ୍ତୀ ସହାୟତା ଓ ସୁରକ୍ଷିତ ଯତ୍ନ', image: 'https://images.unsplash.com/photo-1470252649378-9c29740c9fa8?auto=format&fit=crop&w=1400&q=85', odiaIntro: 'ମାନସିକ ଆଘାତ ବା ଟ୍ରମା ଅନୁଭବ ପ୍ରତ୍ୟେକ ଲୋକଙ୍କ ଉପରେ ଭିନ୍ନ ପ୍ରଭାବ ପକାଇପାରେ। ଏହାର ସ୍ମୃତି, ଭୟ, ଅସୁରକ୍ଷା ବା ଦୈନନ୍ଦିନ କାର୍ଯ୍ୟରେ ଅସୁବିଧା ହୋଇପାରେ। ଏହି ବିଭାଗର ଉଦ୍ଦେଶ୍ୟ କାହାକୁ ନିଜେ ନିଜର ଚିକିତ୍ସା କରିବାକୁ କହିବା ନୁହେଁ; ସୁରକ୍ଷା, ସମ୍ମାନ, ସମର୍ଥନ ଓ ଯୋଗ୍ୟ ସହାୟତାର ଗୁରୁତ୍ୱ ବୁଝାଇବା। ଜୋର କରି ଘଟଣା ମନେ ପକାଇବା, ଅନିଚ୍ଛିତ ଶାରୀରିକ ଅଭ୍ୟାସ କିମ୍ବା ଅନ୍ୟଙ୍କୁ ଅନୁଭବ କହିବାକୁ ବାଧ୍ୟ କରିବା ଉଚିତ ନୁହେଁ। ବିଶ୍ୱସ୍ତ ବ୍ୟକ୍ତି, କାଉନସେଲର କିମ୍ବା ମନୋସ୍ୱାସ୍ଥ୍ୟ ବିଶେଷଜ୍ଞଙ୍କ ସହାୟତା ନିଅନ୍ତୁ। ତତ୍କାଳ ବିପଦ ଥିଲେ ସ୍ଥାନୀୟ ଜରୁରୀ ସେବାକୁ ଯୋଗାଯୋଗ କରନ୍ତୁ।' },
@@ -140,11 +169,21 @@ function initialize() {
 
     document.addEventListener('click', handleDocumentClick);
     document.addEventListener('submit', handleDocumentSubmit);
+    document.addEventListener('keydown', event => {
+        if (event.key === 'Enter' && event.target?.id === 'query') {
+            event.preventDefault();
+            globalSearch();
+        }
+    });
 
     document.addEventListener('change', event => {
         if (event.target.matches('#examQ input[type="radio"]')) {
             const questionId = event.target.name.slice(1);
             chosen[questionId] = event.target.value;
+        }
+        if (event.target.matches('#postForm select[name="kind"]')) {
+            const fileInput = $('#postForm input[name="file"]');
+            if (fileInput) fileInput.required = true;
         }
     });
 
@@ -255,7 +294,7 @@ function renderMode() {
     if (form?.elements.role) {
         form.elements.role.innerHTML = registration
             ? '<option value="student">Student</option><option value="guest">Guest</option>'
-            : '<option value="student">Student</option><option value="faculty">Faculty</option><option value="guest">Guest</option><option value="admin">Admin</option>';
+            : '<option value="student">Student</option><option value="faculty">Faculty</option><option value="guest">Guest</option><option value="hod">HOD</option><option value="admin">Admin</option>'
 
         form.elements.role.value = selectedRole;
     }
@@ -372,7 +411,7 @@ async function handleAuth(event) {
             if (
                 !body.phone ||
                 !body.password ||
-                !['student', 'faculty', 'guest', 'admin'].includes(body.role)
+                !['student', 'faculty', 'guest', 'hod', 'admin'].includes(body.role)
             ) {
                 throw new Error('Enter valid login details.');
             }
@@ -530,47 +569,13 @@ function dashboard() {
         role.textContent = String(user.role || 'student').toUpperCase() + ' SPACE';
     }
 
-    const adminItems = [
+    const items = [
         ['Home', '⌂'],
-        ['Publish media', '＋'],
-        ['Create exam', '▤'],
-        ['Live results', '▥'],
-        ['Appoint admin', '♙'],
+        ['Search', '⌕'],
         ['Messages', '✉'],
-        ['Media Gallery', '▦'],
-        ['HabitUp', '✦'],
-        ['Feedback', '♡'],
+        ['Gemini AI', '✧'],
         ['My profile', '♙']
     ];
-
-    const facultyItems = [
-        ['Home', '⌂'],
-        ['Publish media', '＋'],
-        ['Create exam', '▤'],
-        ['Live results', '▥'],
-        ['Notices', '▤'],
-        ['Messages', '✉'],
-        ['Media Gallery', '▦'],
-        ['HabitUp', '✦'],
-        ['My profile', '♙'],
-        ['Feedback', '♡']
-    ];
-
-    const memberItems = [
-        ['Home', '⌂'],
-        ['Notices', '▤'],
-        ['Examinations', '◷'],
-        ['Messages', '✉'],
-        ['Media Gallery', '▦'],
-        ['HabitUp', '✦'],
-        ['My profile', '♙']
-    ];
-
-    const items = user.role === 'admin'
-        ? adminItems
-        : user.role === 'faculty'
-            ? facultyItems
-            : memberItems;
 
     const nav = $('#nav');
 
@@ -582,20 +587,9 @@ function dashboard() {
                 data-page="${safe(item)}"
                 title="${safe(item)}">
                 <span class="nav-icon" aria-hidden="true">${icon}</span>
-                <span>${safe(item)}</span>
-                ${item === 'Messages'
-                    ? '<span class="nav-message-badge hide">0</span>'
-                    : ''}
+                <span>${item === 'Gemini AI' ? 'AI Chat' : safe(item)}</span>
             </button>
-        `).join('') + `
-            <button type="button"
-                class="dashnav signout-nav"
-                data-action="logout"
-                title="Sign out">
-                <span class="nav-icon" aria-hidden="true">↪</span>
-                <span>Sign Out</span>
-            </button>
-        `;
+        `).join('');
     }
 
     if (!$('#messageFab')) {
@@ -630,7 +624,7 @@ function dashboard() {
             feed('all', true);
         }
 
-        if (activePage === 'Messages' && activeConversation) {
+        if (activePage === 'Conversation' && activeConversation) {
             refreshConversation();
         }
 
@@ -657,11 +651,13 @@ function page(pageName, element) {
     if (!user) return;
 
     const wasHabitUpMode = document.body.classList.contains('habitup-mode');
-    const habitUpPages = ['HabitUp', 'HabitUp categories', 'HabitUp category', 'HabitUp profile', 'Profile', 'HabitUp search', 'HabitUp messages'];
+    const habitUpPages = ['HabitUp', 'HabitUp categories', 'HabitUp category', 'HabitUp profile', 'HabitUp photo', 'Profile', 'HabitUp search', 'HabitUp messages'];
     const stayInHabitUp = habitUpPages.includes(pageName) ||
         (wasHabitUpMode && ['Messages', 'Search', 'Search profiles', 'Publish media', 'HabitUp search', 'HabitUp messages'].includes(pageName));
     activePage = pageName;
+    if (pageName === 'Messages') activeConversation = null;
     document.body.classList.toggle('habitup-mode', stayInHabitUp);
+    if (!stayInHabitUp) document.querySelector('.habitup-bottom-nav')?.remove();
 
     document.querySelectorAll('.dashnav').forEach(button => {
         button.classList.remove('active');
@@ -698,18 +694,55 @@ function page(pageName, element) {
 
     else if (pageName === 'Search' || pageName === 'Search profiles') {
         content.innerHTML = `
-            <div class="panel">
-                <h3>Search profiles, photos, videos and posts</h3>
-                <input class="input" id="query"
-                    placeholder="Search a name, roll number, photo, video or post"
-                    maxlength="80">
-                <button type="button" class="action" data-action="globalSearch">
-                    Search
-                </button>
+            <section class="iks-feature-panel">
+                <span class="iks-eyebrow">IKS PORTAL SEARCH</span>
+                <h2>Search the website</h2>
+                <p>Find registered profiles, notices, examinations, posts, photos and videos.</p>
+                <div class="iks-search-row">
+                    <input class="input" id="query" type="search"
+                        placeholder="Search profiles, posts, photos or videos…"
+                        aria-label="Search website" maxlength="80">
+                    <button type="button" class="action" data-action="globalSearch">Search</button>
+                </div>
                 <div id="results"></div>
-            </div>
+                <div id="conversation"></div>
+            </section>
         `;
-        if (stayInHabitUp) renderHabitUpBottomNav('search');
+    }
+
+    else if (pageName === 'User profile') {
+        content.innerHTML = '<section class="ru-profile-page"><p>Loading profile…</p></section>';
+        loadPublicProfile(Number(window.currentProfileId));
+    }
+
+    else if (pageName === 'Conversation') {
+        content.innerHTML = '<section id="conversation" class="ru-conversation-page"><p>Opening conversation…</p></section>';
+        if (activeConversation) openConversation(activeConversation.id, activeConversation.name, true);
+    }
+
+    else if (pageName === 'Gemini AI') {
+        assistantHistory = [];
+        content.innerHTML = `
+            <section class="ruiks-ai-shell">
+                <header class="ruiks-ai-header">
+                    <div class="ruiks-ai-mark">✦</div>
+                    <div>
+                        <span class="iks-eyebrow">RAVENSHAW UNIVERSITY · IKS PORTAL</span>
+                        <h2>Ravenshaw AI Assistant</h2>
+                        <p>Your personal AI chat space for learning, writing, coding and university-related questions.</p>
+                    </div>
+                </header>
+                <div class="ruiks-ai-notice">Conversations are sent securely to the AI service to generate replies. Do not share passwords or sensitive personal information.</div>
+                <div id="ruiksAiMessages" class="ruiks-ai-messages" aria-live="polite">
+                    <div class="ruiks-ai-message assistant"><b>Ravenshaw AI</b><p>Namaskar! How can I help you today?</p></div>
+                </div>
+                <form id="ruiksAiForm" class="ruiks-ai-compose">
+                    <textarea id="ruiksAiPrompt" class="input" rows="2" maxlength="4000" placeholder="Ask your question…" aria-label="Message the AI assistant" required></textarea>
+                    <button class="action" id="ruiksAiSend" type="submit">Send <span aria-hidden="true">➤</span></button>
+                </form>
+                <div class="ruiks-ai-footer"><span>✧ Powered by Gemini · Built into the IKS Portal</span><button type="button" class="ruiks-ai-clear" data-action="clearAssistantChat">New chat</button></div>
+            </section>
+        `;
     }
 
     else if (
@@ -731,18 +764,39 @@ function page(pageName, element) {
                         <option value="notice">Notice</option>
                         <option value="pdf">PDF</option>
                     </select>
-                    <select class="input" name="category" required>
-                        <option value="">Select HabitUp category</option>
-                        ${HABITUP_CATEGORIES.map(category => `
-                            <option value="${safe(category.slug)}">${safe(category.title)}</option>
-                        `).join('')}
+                    <label for="publishDestination">Publish destination</label>
+                    <select class="input" id="publishDestination" name="category" required>
+                        <option value="">Choose IKS or a HabitUp category</option>
+                        <option value="iks">IKS portal (main IKS page)</option>
+                        <optgroup label="HabitUp · 15 categories">
+                            ${HABITUP_CATEGORIES.map(category => `
+                                <option value="${safe(category.slug)}">${safe(category.title)}</option>
+                            `).join('')}
+                        </optgroup>
                     </select>
+                    <p class="form-hint">Choose IKS to publish on the main IKS portal, or choose one HabitUp category to publish only inside that HabitUp category.</p>
                     <input class="input" type="file" name="file"
-                        accept="image/*,video/*,.pdf">
+                        accept="image/*,video/*,.pdf" required>
                     <button class="action" type="submit">Publish</button>
                 </form>
                 <p id="status"></p>
             </div>
+        `;
+        renderHabitUpBottomNav('publish');
+    }
+
+    else if (pageName === 'Search') {
+        content.innerHTML = `
+            <section class="iks-feature-panel">
+                <span class="iks-eyebrow">IKS PORTAL SEARCH</span>
+                <h2>Search the website</h2>
+                <p>Find people, notices, examinations, posts, photos and videos.</p>
+                <div class="iks-search-row">
+                    <input class="input" id="query" type="search" placeholder="Search profiles, posts, photos or videos…" aria-label="Search website">
+                    <button class="action" type="button" data-action="globalSearch">Search</button>
+                </div>
+                <div id="results"></div>
+            </section>
         `;
     }
 
@@ -764,6 +818,10 @@ function page(pageName, element) {
 
     else if (pageName === 'HabitUp category') {
         renderHabitUpCategory(activeHabitCategory);
+    }
+
+    else if (pageName === 'HabitUp photo') {
+        renderHabitUpPhoto();
     }
 
     else if (pageName === 'Notices') {
@@ -861,6 +919,13 @@ function page(pageName, element) {
         content.innerHTML = `
             <div class="panel">
                 <h3>Direct messages</h3>
+                <div class="executive-whatsapp">
+                    <div>
+                        <strong>Need help from our executive?</strong>
+                        <p>Start a WhatsApp chat with the executive team.</p>
+                    </div>
+                    <a class="action whatsapp-executive-button" href="https://wa.me/917008166737" target="_blank" rel="noopener noreferrer" aria-label="Chat with executive on WhatsApp">Chat with Executive on WhatsApp</a>
+                </div>
                 <div class="unread-heading">
                     <h4>Unread messages</h4>
                     <span class="unread-hint">Select a person to open the conversation</span>
@@ -901,6 +966,7 @@ function page(pageName, element) {
                     <p><strong>Roll number:</strong> ${safe(user.roll_no || 'Not provided')}</p>
                     <p><strong>Department:</strong> ${safe(user.department || 'Not provided')}</p>
                 </div>
+
                 ${user.role === 'student' ? `<label for="profileSemester">Semester</label>
                 <select class="input" id="profileSemester">
                     <option value="">Select your semester</option>
@@ -917,6 +983,42 @@ function page(pageName, element) {
                     Upload profile photo
                 </button>
                 <p id="avatarStatus"></p>
+                <section class="iks-profile-shortcuts">
+                    <span class="iks-eyebrow">PORTAL SHORTCUTS</span>
+                    <div class="iks-profile-grid">
+                        ${[
+                            ['Notices', '▤', 'University updates'],
+                            ['Examinations', '◷', 'Exam schedule and papers'],
+                            ['Messages', '✉', 'Your conversations'],
+                            ['HabitUp', '✦', 'Wellness community'],
+                            ['Media Gallery', '▦', 'Photos and videos'],
+                            ...(user.role === 'admin' ? [
+                                ['Publish media', '＋', 'Share portal content'],
+                                ['Create exam', '▤', 'Build an examination'],
+                                ['Live results', '▥', 'Review examination results'],
+                                ['Appoint admin', '♙', 'Manage administrators'],
+                                ['Feedback', '♡', 'Review feedback']
+                            ] : user.role === 'faculty' ? [
+                                ['Publish media', '＋', 'Share portal content'],
+                                ['Create exam', '▤', 'Build an examination'],
+                                ['Live results', '▥', 'Review examination results'],
+                                ['Feedback', '♡', 'Send feedback']
+                            ] : [])
+                        ].map(([label, icon, hint]) => `
+                            <button type="button" class="iks-profile-shortcut" data-action="page" data-page="${label}">
+                                <span class="iks-shortcut-icon">${icon}</span>
+                                <span><b>${label}</b><small>${hint}</small></span>
+                                <span class="iks-shortcut-arrow">›</span>
+                            </button>
+                        `).join('')}
+                        <button type="button" class="iks-profile-shortcut iks-gemini-shortcut" data-action="page" data-page="Gemini AI">
+                            <span class="iks-shortcut-icon">✧</span>
+                            <span><b>Ravenshaw AI Assistant</b><small>Start a private chat inside this portal</small></span>
+                            <span class="iks-shortcut-arrow">›</span>
+                        </button>
+                    </div>
+                </section>
+                <button type="button" class="action iks-signout-button" data-action="logout">↪ Sign Out</button>
                 <div class="profile-feedback-card">
                     <div>
                         <b>Feedback &amp; suggestions</b>
@@ -945,6 +1047,10 @@ async function handleDocumentClick(event) {
         case 'page':
             page(button.dataset.page, button);
             break;
+        case 'clearAssistantChat':
+            assistantHistory = [];
+            page('Gemini AI');
+            break;
         case 'topSearch':
             runTopSearch();
             break;
@@ -958,11 +1064,19 @@ async function handleDocumentClick(event) {
         case 'appointFaculty':
             await appointFaculty(id);
             break;
+        case 'openProfile':
+            window.currentProfileId = id;
+            page('User profile');
+            break;
         case 'openMessage':
+        case 'habitOpenFacultyMessage':
             await openConversation(id, button.dataset.name || 'Profile');
             break;
-        case 'profileActivity':
-            await showProfileActivity(id, button.dataset.name || 'Profile');
+        case 'habitSearch':
+            page('HabitUp search');
+            break;
+        case 'habitMessages':
+            page('HabitUp messages');
             break;
         case 'videoCategory':
             filterVideoCategory(button.dataset.category);
@@ -1012,17 +1126,19 @@ async function handleDocumentClick(event) {
             activeHabitCategory = null;
             page('HabitUp');
             break;
-        case 'habitSearch':
-            page('HabitUp search');
-            break;
-        case 'habitMessages':
-            page('HabitUp messages');
-            break;
-        case 'habitOpenFacultyMessage':
-            await openConversation(id, button.dataset.name || 'Faculty');
+        case 'backToIKS':
+            page('Home');
             break;
         case 'habitBrowseCategories':
             page('HabitUp categories');
+            break;
+        case 'habitPhotoView':
+            activeHabitPhoto = {
+                url: button.dataset.url || '',
+                title: button.dataset.title || 'HabitUp photo',
+                category: button.dataset.category || ''
+            };
+            page('HabitUp photo');
             break;
         case 'habitLike':
             await habitLike(id, button);
@@ -1060,6 +1176,58 @@ async function handleDocumentSubmit(event) {
     else if (form.id === 'examForm') await createExam(event);
     else if (form.id === 'feedbackForm') await submitFeedback(event);
     else if (form.id === 'messageForm') await sendMessage(event);
+    else if (form.id === 'ruiksAiForm') await sendAssistantMessage(event);
+}
+
+async function sendAssistantMessage(event) {
+    event.preventDefault();
+    const input = $('#ruiksAiPrompt');
+    const messages = $('#ruiksAiMessages');
+    const send = $('#ruiksAiSend');
+    const prompt = String(input?.value || '').trim();
+    if (!prompt || !messages || !send) return;
+
+    assistantHistory.push({ role: 'user', parts: [{ text: prompt }] });
+    input.value = '';
+    messages.insertAdjacentHTML('beforeend', `<div class="ruiks-ai-message user"><p>${safe(prompt)}</p></div>`);
+    const pending = document.createElement('div');
+    pending.className = 'ruiks-ai-message assistant ruiks-ai-pending';
+    pending.textContent = 'Ravenshaw AI is thinking…';
+    messages.appendChild(pending);
+    messages.scrollTop = messages.scrollHeight;
+    send.disabled = true;
+
+    try {
+        const data = await api('/assistant/chat', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ messages: assistantHistory.slice(-12) })
+        });
+        pending.remove();
+        const answer = String(data.reply || 'I could not create a reply. Please try again.');
+        assistantHistory.push({ role: 'model', parts: [{ text: answer }] });
+        const bubble = document.createElement('div');
+        bubble.className = 'ruiks-ai-message assistant';
+        const label = document.createElement('b');
+        label.textContent = 'Ravenshaw AI';
+        const paragraph = document.createElement('p');
+        paragraph.textContent = answer;
+        bubble.append(label, paragraph);
+        messages.appendChild(bubble);
+    } catch (error) {
+        pending.remove();
+        const bubble = document.createElement('div');
+        bubble.className = 'ruiks-ai-message assistant error';
+        const paragraph = document.createElement('p');
+        paragraph.textContent = error.message;
+        bubble.appendChild(paragraph);
+        messages.appendChild(bubble);
+        assistantHistory.pop();
+    } finally {
+        send.disabled = false;
+        input.focus();
+        messages.scrollTop = messages.scrollHeight;
+    }
 }
 
 /* =========================================================
@@ -1072,42 +1240,55 @@ async function globalSearch() {
 
     if (!query || !results) return;
 
-    results.textContent = 'Searching…';
+    const term = query.value.trim();
+    if (term.length < 2) {
+        results.textContent = 'Enter at least 2 characters to search for a profile.';
+        query.focus();
+        return;
+    }
+
+    results.textContent = 'Searching profiles…';
 
     try {
-        const data = await api('/search?q=' + encodeURIComponent(query.value));
-        const profiles = data.profiles || [];
-        const posts = data.posts || [];
+        // Profile lookup is independent of posts/media search. A posts-table
+        // problem must never prevent people from being found or messaged.
+        const profiles = await api('/profiles?q=' + encodeURIComponent(term));
+        let posts = [];
+        let postsSearchError = '';
+        try {
+            const postData = await api('/search?q=' + encodeURIComponent(term));
+            posts = postData.posts || [];
+        } catch (error) {
+            postsSearchError = error.message || 'Posts and media search is temporarily unavailable.';
+        }
 
         results.innerHTML = `
-            <h4>Profiles</h4>
+            <h4>Profiles (${profiles.length})</h4>
             ${profiles.map(p => `
-                <article class="search-result">
-                    ${p.avatar_url
-                        ? `<img src="${safe(p.avatar_url)}" alt="${safe(p.full_name)}">`
-                        : `<span class="avatar-placeholder">${safe((p.full_name || '?').slice(0, 1))}</span>`}
-                    <div class="search-result-info">
-                        <b>${safe(p.full_name)}</b>
-                        <small>${safe(p.role)} · ${safe(p.department || '')} · ${safe(p.roll_no || '')}</small>
-                        <button class="action" data-action="profileActivity"
-                            data-id="${Number(p.id)}" data-name="${safe(p.full_name)}">
-                            View activity
-                        </button>
+                <article class="search-result ru-profile-result">
+                    <button type="button" class="ru-profile-open" data-action="openProfile" data-id="${Number(p.id)}" aria-label="Open ${safe(p.full_name)} profile">
+                        ${p.avatar_url
+                            ? `<img src="${safe(p.avatar_url)}" alt="${safe(p.full_name)}">`
+                            : `<span class="avatar-placeholder">${safe((p.full_name || '?').slice(0, 1))}</span>`}
+                        <span class="search-result-info">
+                            <b>${safe(p.full_name)}</b>
+                            <small>${safe(p.role)} · ${safe(p.department || 'Department not provided')} · ${safe(p.roll_no || '')}</small>
+                            <small class="ru-open-profile-hint">View profile →</small>
+                        </span>
+                    </button>
+                    <div class="ru-profile-result-actions">
                         ${Number(p.id) !== Number(user.id)
                             ? `<button class="action" data-action="openMessage"
-                                data-id="${Number(p.id)}" data-name="${safe(p.full_name)}">
-                                Message
-                               </button>`
-                            : ''}
+                                data-id="${Number(p.id)}" data-name="${safe(p.full_name)}">Message</button>`
+                            : '<small>This is your profile</small>'}
                         ${user.role === 'admin' && p.role !== 'admin'
-                            ? `<button class="action secondary-action"
-                                data-action="appointAdmin" data-id="${Number(p.id)}">Appoint admin</button>
-                               <button class="action secondary-action"
-                                data-action="appointFaculty" data-id="${Number(p.id)}">Make faculty</button>`
+                            ? `<button class="action secondary-action" data-action="appointAdmin" data-id="${Number(p.id)}">Appoint admin</button>
+                               <button class="action secondary-action" data-action="appointFaculty" data-id="${Number(p.id)}">Make faculty</button>`
                             : ''}
                     </div>
+                    </div>
                 </article>
-            `).join('') || '<p>No profiles found.</p>'}
+            `).join('') || '<p>No matching profiles found. Try the person’s full name, department or roll number.</p>'}
 
             <h4>Photos, videos and posts</h4>
             ${posts.map(p => `
@@ -1121,62 +1302,41 @@ async function globalSearch() {
                             : `<img src="${safe(p.media_url)}" alt="${safe(p.title)}">`)
                         : ''}
                 </article>
-            `).join('') || '<p>No matching posts or media.</p>'}
+            `).join('') || `<p>${safe(postsSearchError || 'No matching posts or media found.')}</p>`}
         `;
     } catch (error) {
-        results.textContent = error.message;
+        results.textContent = error.message || 'Profile search failed. Please try again.';
     }
 }
 
-async function showProfileActivity(id, name) {
-    const results = $('#results');
-    if (!results) return;
-
-    results.insertAdjacentHTML(
-        'beforeend',
-        `<div class="panel" id="activity-${Number(id)}">
-            <h4>${safe(name)} · recent activity</h4>Loading activity…
-        </div>`
-    );
-
-    const box = $('#activity-' + Number(id));
-
+async function loadPublicProfile(id) {
+    const host = $('.ru-profile-page');
+    if (!host || !id) return;
     try {
-        const data = await api('/profiles/' + Number(id) + '/activity');
-
-        box.innerHTML = `
-            <h4>${safe(name)} · recent activity</h4>
-            ${data.profile?.avatar_url
-                ? `<img class="activity-avatar" src="${safe(data.profile.avatar_url)}" alt="${safe(name)}">`
-                : ''}
-            <p>${safe(data.profile?.role || '')} · ${safe(data.profile?.department || '')}</p>
-            ${Number(id) !== Number(user.id)
-                ? `<button class="action" data-action="openMessage"
-                    data-id="${Number(id)}" data-name="${safe(name)}">Message</button>`
-                : ''}
-            <h5>Published media</h5>
-            ${(data.posts || []).map(p => `
-                <article class="feed">
-                    <small>${safe(p.kind)} · ${new Date(p.created_at).toLocaleString()}</small>
-                    <h3>${safe(p.title)}</h3>
-                    <p>${safe(p.body || '')}</p>
-                    ${p.media_url
-                        ? (p.kind === 'video'
-                            ? `<video controls src="${safe(p.media_url)}"></video>`
-                            : `<img src="${safe(p.media_url)}" alt="${safe(p.title)}">`)
-                        : ''}
-                </article>
-            `).join('') || '<p>No public posts.</p>'}
-            <h5>Recent interactions</h5>
-            ${(data.activities || []).map(a => `
-                <p class="activity-line">
-                    <b>${safe(a.activity_type)}</b> ·
-                    ${safe(a.detail)} · <em>${safe(a.post_title)}</em>
-                </p>
-            `).join('') || '<p>No recent interactions.</p>'}
-        `;
+        const profile = await api('/profiles/' + id);
+        host.innerHTML = `
+            <button type="button" class="ru-back-button" data-action="page" data-page="Search">← Back to search</button>
+            <section class="ru-profile-card">
+                <div class="ru-profile-photo-panel">
+                    ${profile.avatar_url
+                        ? `<img src="${safe(profile.avatar_url)}" alt="${safe(profile.full_name)} profile photo">`
+                        : `<span class="ru-profile-avatar-fallback">${safe((profile.full_name || '?').slice(0,1).toUpperCase())}</span>`}
+                </div>
+                <div class="ru-profile-details">
+                    <span class="iks-eyebrow">RAVENSHAW UNIVERSITY · PROFILE</span>
+                    <h1>${safe(profile.full_name)}</h1>
+                    <p class="ru-profile-role">${safe(profile.role || 'Member')}</p>
+                    <dl>
+                        <div><dt>Department</dt><dd>${safe(profile.department || 'Not provided')}</dd></div>
+                        <div><dt>Roll number</dt><dd>${safe(profile.roll_no || 'Not provided')}</dd></div>
+                        ${profile.semester ? `<div><dt>Semester</dt><dd>${safe(profile.semester)}</dd></div>` : ''}
+                        <div><dt>Member since</dt><dd>${profile.created_at ? new Date(profile.created_at).toLocaleDateString() : 'Ravenshaw community'}</dd></div>
+                    </dl>
+                    ${Number(profile.id) !== Number(user.id) ? `<button type="button" class="action ru-profile-message" data-action="openMessage" data-id="${Number(profile.id)}" data-name="${safe(profile.full_name)}">✉ Message ${safe(profile.full_name)}</button>` : '<span class="ru-self-profile-note">This is your profile</span>'}
+                </div>
+            </section>`;
     } catch (error) {
-        box.textContent = error.message;
+        host.innerHTML = `<p class="ru-profile-error">${safe(error.message || 'Could not load this profile.')}</p>`;
     }
 }
 
@@ -1240,32 +1400,44 @@ async function loadConversationHistory() {
     }
 }
 
-async function openConversation(id, name) {
+async function openConversation(id, name, alreadyOnConversationPage = false) {
     activeConversation = {
         id: Number(id),
         name: String(name || 'Profile')
     };
+    if (!alreadyOnConversationPage && activePage !== 'Conversation') {
+        page('Conversation');
+        return;
+    }
 
-    const area = $('#conversation');
+    let area = $('#conversation');
+    if (!area) {
+        area = document.createElement('div');
+        area.id = 'conversation';
+        const results = $('#results');
+        if (results) results.insertAdjacentElement('afterend', area);
+        else $('#content')?.appendChild(area);
+    }
     if (!area) return;
 
     area.innerHTML = `
-        <div class="conversation">
-            <h4>Conversation with ${safe(name)}</h4>
-            <div id="messageList">Loading…</div>
-            <form id="messageForm">
+        <section class="conversation ru-conversation-card ru-whatsapp-chat">
+            <header class="ru-chat-topbar">
+                <button type="button" class="ru-back-button" data-action="page" data-page="Messages" aria-label="Back to all chats">←</button>
+                <div class="ru-chat-person-avatar">${safe(String(name || '?').trim().charAt(0).toUpperCase())}</div>
+                <div class="ru-chat-person-meta"><h2>${safe(name)}</h2><small>Direct conversation</small></div>
+            </header>
+            <div id="messageList" class="ru-chat-history" aria-live="polite">Loading messages…</div>
+            <form id="messageForm" class="ru-chat-composer">
                 <input type="hidden" name="receiverId" value="${Number(id)}">
                 <input type="hidden" name="receiverName" value="${safe(name)}">
-                <textarea class="input" name="message"
-                    placeholder="Write a message" maxlength="3000"></textarea>
-                <label class="photo-attach">
-                    Attach photo
-                    <input type="file" name="file" accept="image/*">
-                </label>
+                <label class="ru-chat-attach" title="Attach a photo">＋<input type="file" name="file" accept="image/*" aria-label="Attach photo"></label>
+                <textarea class="input" name="message" rows="1"
+                    placeholder="Type a message…" maxlength="3000" aria-label="Type a message"></textarea>
                 <button class="action" type="submit">Send</button>
             </form>
-            <p id="messageStatus"></p>
-        </div>
+            <p id="messageStatus" class="ru-chat-status" aria-live="polite"></p>
+        </section>
     `;
 
     try {
@@ -1279,6 +1451,7 @@ async function openConversation(id, name) {
         if (activePage === 'HabitUp messages') loadHabitUpInbox();
 
         $('#messageList').innerHTML = renderMessages(messages);
+        $('#messageList').scrollTop = $('#messageList').scrollHeight;
     } catch (error) {
         $('#messageList').textContent = error.message;
     }
@@ -1286,22 +1459,12 @@ async function openConversation(id, name) {
 
 function renderMessages(messages) {
     return messages.map(m => `
-        <div class="message-bubble ${Number(m.sender_id) === Number(user.id) ? 'mine' : ''}">
-            <div class="message-sender">
-                <span class="message-avatar">
-                    ${m.sender_avatar_url
-                        ? `<img src="${safe(m.sender_avatar_url)}" alt="${safe(m.sender_name)} profile picture">`
-                        : safe(String(m.sender_name || '?').trim().charAt(0).toUpperCase())}
-                </span>
-                <b>${safe(m.sender_name)}</b>
-            </div>
-            <p>${safe(m.message_text || '')}</p>
+        <div class="message-bubble ${Number(m.sender_id) === Number(user.id) ? 'mine' : 'theirs'}">
+            ${m.message_text ? `<p>${safe(m.message_text)}</p>` : ''}
             ${m.photo_url
-                ? `<a href="${safe(m.photo_url)}" target="_blank" rel="noopener">
-                    <img src="${safe(m.photo_url)}" alt="Shared photo">
-                   </a>`
+                ? `<a class="ru-chat-photo" href="${safe(m.photo_url)}" target="_blank" rel="noopener"><img src="${safe(m.photo_url)}" alt="Shared photo"></a>`
                 : ''}
-            <small>${new Date(m.created_at).toLocaleString()}</small>
+            <small>${new Date(m.created_at).toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'})}</small>
         </div>
     `).join('') || '<p>No messages yet. Start the conversation.</p>';
 }
@@ -1328,7 +1491,7 @@ async function sendMessage(event) {
 }
 
 async function refreshConversation() {
-    if (!activeConversation || !['Messages', 'HabitUp messages'].includes(activePage)) return;
+    if (!activeConversation || !['Conversation', 'Messages', 'HabitUp messages'].includes(activePage)) return;
 
     const list = $('#messageList');
     if (!list) return;
@@ -1686,19 +1849,30 @@ function filterVideoCategory(category) {
    ========================================================= */
 
 function renderHabitUpBottomNav(active = 'home') {
-    const old = document.querySelector('.habitup-bottom-nav');
-    if (old) old.remove();
-    const nav = document.createElement('nav');
-    nav.className = 'habitup-bottom-nav';
-    nav.setAttribute('aria-label', 'HabitUp navigation');
-    nav.innerHTML = `
-      <button type="button" data-action="habitHome" class="${active === 'home' ? 'active' : ''}"><span>⌂</span>Home</button>
-      <button type="button" data-action="habitBrowseCategories" class="${active === 'categories' ? 'active' : ''}"><span>▦</span>Category</button>
-      <button type="button" data-action="habitProfile" class="${active === 'profile' ? 'active' : ''}"><span>◉</span>Profile</button>
-      ${['admin', 'faculty'].includes(user?.role) ? '<button type="button" data-action="page" data-page="Publish media"><span>＋</span>Publish media</button>' : ''}
-      <button type="button" data-action="logout" class="habitup-signout" title="Sign out of your account"><span>↪</span>Sign Out</button>
-      `;
-    document.body.appendChild(nav);
+    // HabitUp navigation is intentionally not rendered: it previously covered
+    // the bottom of the workspace on mobile and desktop.
+    document.querySelector('.habitup-bottom-nav')?.remove();
+    return;
+}
+
+function renderHabitUpPhoto() {
+    const content = $('#content');
+    if (!content || !activeHabitPhoto?.url) {
+        page('HabitUp');
+        return;
+    }
+    content.innerHTML = `
+        <section class="habitup-page habitup-photo-view">
+            <div class="habitup-section-heading">
+                <div><span class="habitup-odia-kicker">HABITUP PHOTO VIEW</span><h2>${safe(activeHabitPhoto.title)}</h2>
+                <p>${safe(activeHabitPhoto.category || 'HabitUp community')}</p></div>
+                <button class="action secondary-action" type="button" data-action="habitHome">← HabitUp Home</button>
+            </div>
+            <article class="panel habitup-photo-viewer">
+                <img src="${safe(activeHabitPhoto.url)}" alt="${safe(activeHabitPhoto.title)}">
+            </article>
+        </section>`;
+    renderHabitUpBottomNav('home');
 }
 
 async function renderHabitUp() {
@@ -1708,8 +1882,9 @@ async function renderHabitUp() {
     content.innerHTML = `
         <section class="habitup-page">
             <div class="habitup-toolbar" aria-label="HabitUp tools">
-                <button class="action secondary-action habitup-toolbar-action" type="button" data-action="habitSearch" aria-label="Search HabitUp media">⌕ Search media</button>
-                <button class="action habitup-toolbar-action habitup-inbox-action" type="button" data-action="habitMessages" aria-label="Open HabitUp messages">✉ Messages <span id="habitupUnreadBadge" class="habitup-unread-count"></span></button>
+                <button class="action secondary-action" type="button" data-action="backToIKS">← Back to IKS</button>
+                <button class="action secondary-action" type="button" data-action="habitSearch">⌕ Search media</button>
+                <button class="action" type="button" data-action="habitMessages">✉ Messages <span id="habitupUnreadBadge" class="habitup-unread-count"></span></button>
             </div>
             <div class="habitup-hero habitup-home-hero panel">
                 <span class="habitup-eyebrow">WELLNESS · AWARENESS · PERSONAL GROWTH</span>
@@ -1800,7 +1975,7 @@ async function searchHabitUpMedia() {
         host.innerHTML = rows.map(item => `
             <article class="habitup-search-card">
                 ${item.media_type === 'image'
-                    ? `<img src="${safe(item.media_url)}" alt="${safe(item.title)}" loading="lazy">`
+                    ? `<button type="button" class="habitup-photo-thumb" data-action="habitPhotoView" data-url="${safe(item.media_url)}" data-title="${safe(item.title)}" data-category="${safe(item.category_title || '')}"><img src="${safe(item.media_url)}" alt="${safe(item.title)}" loading="lazy"></button>`
                     : item.media_type === 'video'
                         ? `<video controls preload="metadata" src="${safe(item.media_url)}"></video>`
                         : '<span aria-hidden="true">📄</span>'}
@@ -1823,15 +1998,15 @@ function renderHabitUpMessages() {
     content.innerHTML = `
         <section class="habitup-page">
             <div class="habitup-section-heading">
-                <div><span class="habitup-odia-kicker">FACULTY CONNECTION</span><h2>Message faculty</h2>
-                <p>Find faculty profiles and start or continue a private conversation.</p></div>
+                <div><span class="habitup-odia-kicker">COMMUNITY MESSAGES</span><h2>Message people</h2>
+                <p>Find any registered member, faculty or student, and start or continue a private conversation.</p></div>
                 <button class="action secondary-action" type="button" data-action="habitHome">← HabitUp Home</button>
             </div>
             <div class="panel">
                 <form id="habitFacultySearchForm">
                     <input class="input" id="habitFacultyQuery" maxlength="80"
-                        placeholder="Search faculty name or department">
-                    <button class="action" type="submit">Search faculty</button>
+                        placeholder="Search a name, department or roll number">
+                    <button class="action" type="submit">Find people</button>
                 </form>
                 <div id="habitFacultyResults" class="habitup-faculty-list"></div>
             </div>
@@ -1856,11 +2031,11 @@ async function searchHabitUpFaculty() {
     const query = $('#habitFacultyQuery');
     const host = $('#habitFacultyResults');
     if (!host) return;
-    host.textContent = 'Loading faculty profiles…';
+    host.textContent = 'Loading registered profiles…';
     try {
-        const rows = await api('/habitup/faculty?q=' + encodeURIComponent(query?.value || ''));
+        const rows = await api('/habitup/people?q=' + encodeURIComponent(query?.value || ''));
         if (!rows.length) {
-            host.innerHTML = '<p>No faculty profiles match this search.</p>';
+            host.innerHTML = '<p>No other registered profiles match this search.</p>';
             return;
         }
         host.innerHTML = rows.map(person => `
@@ -1868,7 +2043,7 @@ async function searchHabitUpFaculty() {
                 ${person.avatar_url
                     ? `<img src="${safe(person.avatar_url)}" alt="${safe(person.full_name)}">`
                     : `<span class="avatar-placeholder">${safe((person.full_name || 'F').slice(0,1))}</span>`}
-                <div><b>${safe(person.full_name)}</b><p>${safe(person.department || 'Faculty')}</p></div>
+                <div><b>${safe(person.full_name)}</b><p>${safe(person.role || 'Member')} · ${safe(person.department || 'Ravenshaw community')}</p></div>
                 <button class="action" type="button" data-action="habitOpenFacultyMessage"
                     data-id="${Number(person.id)}" data-name="${safe(person.full_name)}">Message</button>
             </article>`).join('');
@@ -2100,9 +2275,9 @@ async function loadHabitCategoryActivities(slug) {
             const url = safe(activity.media_url || '');
             let media = '';
             if (url && activity.media_type === 'image') {
-                media = `<img src="${url}" alt="${safe(activity.title)}" loading="lazy" style="width:100%;max-height:480px;object-fit:contain">`;
+                media = `<button type="button" class="habitup-photo-thumb habitup-activity-photo" data-action="habitPhotoView" data-url="${url}" data-title="${safe(activity.title)}" data-category="${safe(activity.category_title || slug)}"><img src="${url}" alt="${safe(activity.title)}" loading="lazy"></button>`;
             } else if (url && activity.media_type === 'video') {
-                media = `<video controls playsinline preload="metadata" src="${url}" style="width:100%;max-height:480px"></video>`;
+                media = `<video class="habitup-video-frame" controls playsinline preload="metadata" src="${url}"></video>`;
             } else if (url && activity.media_type === 'pdf') {
                 media = `<p><a href="${url}" target="_blank" rel="noopener noreferrer">Open PDF</a></p>`;
             }
@@ -2175,8 +2350,26 @@ async function publish(event) {
 
     const status = $('#status');
     const button = form.querySelector('button[type="submit"]');
+    const selectedKind = form.elements.kind?.value;
+    const selectedFile = form.elements.file?.files?.[0];
 
     if (!status) return;
+    if (!selectedFile) {
+        status.textContent = 'Please select a media file to publish.';
+        return;
+    }
+    const isImage = selectedFile.type.startsWith('image/');
+    const isVideo = selectedFile.type.startsWith('video/');
+    const isPdf = selectedFile.type === 'application/pdf';
+    if (
+        (selectedKind === 'photo' && !isImage) ||
+        (selectedKind === 'video' && !isVideo) ||
+        (selectedKind === 'pdf' && !isPdf) ||
+        (selectedKind === 'notice' && !(isImage || isVideo || isPdf))
+    ) {
+        status.textContent = 'Choose a file that matches the selected media type.';
+        return;
+    }
 
     if (button) {
         button.disabled = true;
@@ -2186,12 +2379,24 @@ async function publish(event) {
     status.textContent = 'Uploading media...';
 
     try {
-        const data = await api('/habitup/activities', {
+        const destination = String(form.elements.category?.value || '');
+        const formData = new FormData(form);
+        const publishUrl = destination === 'iks'
+            ? '/posts'
+            : '/habitup/activities';
+
+        if (destination === 'iks') {
+            formData.set('category', 'IKS');
+        }
+
+        const data = await api(publishUrl, {
             method: 'POST',
-            body: new FormData(form)
+            body: formData
         });
 
-        status.textContent = 'Published successfully. Post ID: ' + data.id;
+        status.textContent = destination === 'iks'
+            ? 'Published successfully on the main IKS portal. Post ID: ' + data.id
+            : 'Published successfully in HabitUp. Post ID: ' + data.id;
         form.reset();
     } catch (error) {
         status.textContent = error.message;

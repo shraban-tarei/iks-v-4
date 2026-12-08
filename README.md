@@ -1,64 +1,100 @@
-# Ravenshaw University – Indian Knowledge System Portal
+# Ravenshaw University – Indian Knowledge System (RUIKS)
 
-Responsive IKS portal concept using the campus assets already supplied in this project and the four original photographs supplied with the update. No generated or stock profile photographs are used for the three faculty cards.
+A responsive, database-backed university knowledge and community portal. The project is an independent student-built platform and is not an official Ravenshaw University service unless formally approved by the institution.
 
-## Included features
-- Heritage-inspired English/Odia IKS landing page, history and Computer Science department About/Vision/Mission.
-- Homepage auto slideshow using the supplied Priyanka Kujur, Dr. Om Prakash Jena and Himanshu Sekhar Acharya photographs; NAAC A++ artwork appears separately as the static accreditation mark.
-- Student and guest self-registration; student, faculty, guest and admin sign-in. Faculty accounts can be assigned by an administrator; faculty can publish media and create exams.
-- Admin bottom icon dock for Home, media publishing, exams, results, profile search, admin/faculty appointments, messages, feedback, gallery and video library.
-- Home feed with recent posts; searchable profiles, media and posts; profile activity and avatar display.
-- Direct text and photo messaging through Cloudinary; user feedback inbox for administrators.
-- Photo gallery with download links; video library categories for Yoga, Chants, IKS Lectures, Cultural Heritage, Seminars, Workshops and Events.
-- Admin photo/video/notice/PDF publishing, post likes/comments, MCQ exam creation, timed attempts, server-side scoring and results.
-- TiDB Cloud / MySQL database schema and startup migrations for new roles, media categories, messaging, feedback and admin audit.
+## Product areas
 
-## Setup
-1. Use Node.js 20+ and create a TiDB Cloud database.
-2. Run `database/schema.sql` in the database. The server also creates the new feedback, messaging and admin audit tables and extends the role enum at startup.
-3. Copy `.env.example` to `.env` and fill the DB credentials, a random `JWT_SECRET` of at least 32 characters, Cloudinary credentials and the two configured super-admin phone/hash pairs.
-4. Generate bcrypt hashes with `node -e "require('bcryptjs').hash('YOUR_LONG_PASSWORD',12).then(console.log)"`.
-5. Run `npm install`, then `npm start`; open the URL shown in the console.
+- **Public IKS homepage:** university heritage, IKS editorial content, homepage search, campus imagery and cultural learning resources.
+- **Student portal:** account profile, posts, search, examinations, results, direct messages and feedback.
+- **Faculty workspace:** publish learning media, create examinations and communicate with students.
+- **Administration:** manage portal accounts and roles, publish notices/media, moderate posts, manage feedback and curate video playlists.
+- **HabitUp:** a separate community learning and wellbeing workspace with categories, activities, search and profile views.
+- **Media library:** public video playlists and media browsing.
 
-## Environment variables
-`DB_HOST`, `DB_PORT` (TiDB commonly uses 4000), `DB_USER`, `DB_PASSWORD`, `DB_NAME`, `DB_CONNECTION_LIMIT` (default 20), `DB_QUEUE_LIMIT` (default 250), `JWT_SECRET`, `PORT`, `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET`, `SUPER_ADMIN_PHONES`, `SUPER_ADMIN_HASH_1`, and `SUPER_ADMIN_HASH_2`.
+## Technology
 
-## Roles
-- Student: self-registers with department and roll number.
-- Guest: self-registers with name, phone and password.
-- Faculty: created by an administrator promoting a registered profile through Search.
-- Admin: configured super-admin accounts or appointed by an existing administrator.
+- Node.js 20+
+- Express 4
+- MySQL-compatible database / TiDB Cloud
+- `mysql2` promise pool
+- JWT authentication and bcrypt password hashing
+- Cloudinary media storage
+- Plain HTML, CSS and JavaScript frontend
 
-## Important notes
-- This is an independent student portal concept, not an official Ravenshaw University service. Obtain institutional approval before public institutional deployment.
-- Photo downloads and media uploads depend on Cloudinary configuration and the access settings of uploaded assets.
-- Messaging is database-backed and supports text and image attachments; it is not real-time socket chat.
-- Public profile activity currently displays posts published by that profile plus their comments and likes.
-- Before production, add moderation, account recovery, upload signature scanning, quotas, pagination, backups, monitoring, stricter CORS, HTTPS and security testing.
+## Local setup
+
+1. Install Node.js 20 or later.
+2. Create a TiDB Cloud or compatible MySQL database.
+3. Run `database/schema.sql` in the database.
+4. Run `database/habitup.sql` in the same database.
+5. Copy `.env.example` to `.env` and enter your own database, JWT, Cloudinary and optional super-admin configuration.
+6. Install dependencies with `npm ci`.
+7. Run checks with `npm test`.
+8. Start the application with `npm start`.
+9. Open `http://localhost:3000`.
+
+The server applies selected additive schema migrations at startup. The base schema and HabitUp schema must still be installed before the first run.
+
+## Environment configuration
+
+| Variable | Purpose |
+|---|---|
+| `PORT` | HTTP port (defaults to 3000) |
+| `NODE_ENV` | Runtime environment |
+| `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`, `DB_NAME` | MySQL/TiDB connection |
+| `JWT_SECRET` | Unique signing secret; at least 32 characters |
+| `ALLOWED_ORIGIN` | Optional comma-separated list of exact cross-origin frontend origins |
+| `TRUST_PROXY` | Set to `true` only when running behind a trusted reverse proxy |
+| `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` | Media storage credentials |
+| `SUPER_ADMIN_PHONES` | Optional comma-separated bootstrap phone numbers |
+| `SUPER_ADMIN_HASH_1`, `SUPER_ADMIN_HASH_2` | Bcrypt hashes for the configured bootstrap accounts |
+
+Do not commit `.env` or put secrets in frontend files. Use the hosting provider's secret/environment-variable manager in production.
+
+## Account roles
+
+- Student and guest accounts can self-register.
+- Faculty, HOD and administrator permissions must be assigned through authorized administration workflows.
+- The backend enforces role checks; hiding a frontend control is not considered authorization.
+
+## Security and operational notes
+
+The current code includes request rate limits, stricter cross-origin policy, server-side role checks, password hashing, parameterized SQL, bounded request bodies, upload type/size limits, and generic client-facing server errors.
+
+Before a public production launch, complete these operational tasks:
+
+- Rotate any credentials that have ever been included in a shared or uploaded `.env` file.
+- Configure HTTPS and the exact production origin.
+- Use a managed database with backups, least-privilege credentials, connection monitoring and tested restore procedures.
+- Configure Cloudinary upload quotas and review media moderation/retention.
+- Add account recovery with verified phone/email ownership and an abuse-resistant OTP provider.
+- Add centralized logs, uptime monitoring, alerting and an incident response process.
+- Run dependency vulnerability checks and independent security testing.
+- Load-test the deployment and database with realistic concurrent users.
+- Review privacy notice, consent, data retention and institutional approval requirements.
+
+## Scaling considerations
+
+The Express service is stateless apart from the configured database and media service, so it can be deployed behind a load balancer when the hosting and database layers are sized accordingly. The in-memory rate limiter is per application instance; use a shared Redis-backed limiter before running multiple instances. The default database pool is intentionally conservative and must be tuned against the database connection budget and measured workload. A successful local syntax check does not establish capacity for a target number of concurrent users.
+
+## Verification
+
+`npm test` performs local structural checks and JavaScript syntax validation. It does not connect to a live TiDB database, Cloudinary account, SMS provider or production hosting environment. Those integrations must be verified using real deployment credentials.
+
+## Notes
+
+- The application uses campus and faculty assets supplied with this project.
+- Messaging and upload behavior depend on database and Cloudinary configuration.
+- Do not describe this independent portal as an official university platform without authorization.
 
 
-Sign-out behavior: logout clears the local authentication token, hides and clears the private dashboard view, returns to the public homepage, resets browser history state, and guards against browser back/forward cache restoration.
+## Built-in Ravenshaw AI chat setup
 
+The IKS Portal includes an in-site **Ravenshaw AI Assistant** page. It uses the Gemini API from the server; users do not leave the portal or open the public Gemini website.
 
-### Direct message retention
-Direct messages are visible in Previous conversations for 14 days. The server deletes message rows older than 14 days at startup and every 15 minutes; message-history API responses also exclude messages older than 14 days.
+1. Create a Gemini API key in Google AI Studio.
+2. Add `GEMINI_API_KEY=your_actual_key` to the server's private `.env` file (never put the key in `public/` or commit it to GitHub).
+3. Optionally set `GEMINI_MODEL=gemini-2.5-flash`.
+4. Restart the Node.js server. Signed-in users can then open **AI Chat** from the navigation or their profile shortcuts.
 
-
-## HabitUp community experience
-
-HabitUp opens as a focused workspace without the IKS dashboard navigation. Its internal navigation contains Home, Category and Profile. The Profile item displays the signed-in user's details and photo-upload control inside HabitUp.
-
-The public homepage and HabitUp landing page include visual step-by-step guides. The admin HabitUp publishing menu and publishing API have been retired; existing HabitUp category content remains available for reading.
-
-Messaging permissions are enforced by the server: faculty may message other accounts, while non-faculty accounts may message faculty only. Non-faculty accounts cannot start or open student-to-student conversations.
-
-The homepage features eight dedicated profile cards. Ravenshaw alumni are distinguished from Odisha heritage figures who were not alumni; Jayadeva is explicitly identified as a 12th-century cultural figure, and Paramahamsa Prajnanananda is described as a former Ravenshaw College Economics professor rather than incorrectly labelled an alumnus.
-
-
-### Multi-user and mobile refinements
-- HabitUp's top-right Search media and Messages controls are wired to their dedicated screens.
-- HabitUp media search returns media only; faculty search opens the existing private conversation flow, unread inbox and previous conversation history.
-- Non-faculty accounts can message faculty accounts only; faculty accounts can message other accounts. This is enforced by the API when listing, opening, reading and sending messages.
-- The TiDB pool is configurable and the direct-message inbox has an additive reverse lookup index. Temporary uploads are streamed from a temporary file to Cloudinary to avoid retaining each full upload in application memory; temporary files are cleaned after each response.
-- The media gallery uses smaller preview frames and the HabitUp toolbar is compact on mobile.
-- This is intended to support multiple users on one Render instance. It has not been load-tested for a specific concurrent-user count. Keep one application instance until startup migrations and shared rate-limit state are made safe for multi-instance scaling.
+The chat endpoint requires authentication and applies a per-minute request limit. The chat history is kept in the browser session only and is not saved to the database by this feature.

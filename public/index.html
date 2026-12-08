@@ -7,12 +7,81 @@
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
 <meta content="#102b46" name="theme-color"/>
 <meta content="Ravenshaw University Indian Knowledge System portal" name="description"/>
+<meta content="Ravenshaw University IKS" property="og:title"/>
+<meta content="Explore Indian knowledge traditions, campus heritage, learning resources and the Ravenshaw student community." property="og:description"/>
+<meta content="website" property="og:type"/>
 <title>Ravenshaw University | Indian Knowledge System</title>
 <link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin href="https://fonts.gstatic.com" rel="preconnect"/>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&amp;family=Playfair+Display:wght@500;600;700&amp;display=swap" rel="stylesheet"/>
-<link href="/styles.css" rel="stylesheet"/>
+<link href="/styles.css?v=ruiks-whatsapp-chat-20261208" rel="stylesheet"/>
+
+<style id="homepage-search-panchasakha-styles">
+/* Homepage Wikipedia search */
+.home-search-section{padding:30px 5% 24px;background:#f7f5ef}
+.home-search-inner{max-width:760px;margin:0 auto}
+.home-search-form{display:flex;align-items:center;max-width:680px;margin:0 auto;gap:8px;background:#fff;padding:6px 8px 6px 22px;border:1px solid #dfe3e8;border-radius:999px;box-shadow:0 2px 8px rgba(60,64,67,.12);transition:box-shadow .2s,border-color .2s}
+.home-search-form:hover,.home-search-form:focus-within{box-shadow:0 2px 12px rgba(60,64,67,.22);border-color:#c8ced6}
+.home-search-form input{flex:1;min-width:0;border:0;outline:0;padding:12px 4px;font:16px Arial,sans-serif;background:transparent;color:#202124;box-shadow:none}
+.home-search-form input::placeholder{color:#777b80}
+.home-search-form button{width:44px;height:44px;flex:0 0 44px;display:grid;place-items:center;border:0;border-radius:50%;background:transparent;color:#5f6368;cursor:pointer}
+.home-search-form button:hover{background:#f1f3f4;color:#202124}
+.home-search-form button svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.home-search-results{max-width:760px;margin:20px auto 0;display:grid;gap:12px}
+.home-search-result{display:block;padding:16px 18px;background:#fff;border:1px solid #e5e7eb;border-radius:12px;color:inherit;text-decoration:none;transition:box-shadow .2s,border-color .2s}
+.home-search-result:hover{border-color:#c8d3e0;box-shadow:0 3px 12px rgba(31,41,55,.08)}
+.home-search-result strong{display:block;color:#1a0dab;font-size:16px;font-weight:500;margin-bottom:6px}
+.home-search-result span{display:block;color:#4d5156;font-size:13px;line-height:1.6}
+.home-search-result small{display:block;color:#188038;font-size:11px;margin-bottom:5px;overflow-wrap:anywhere}
+.home-search-empty{margin:0;padding:18px;text-align:center;color:#5f6368;font-size:13px}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+
+/* Panchasakha editorial magazine */
+.panchasakha-section{padding-top:76px;padding-bottom:78px}
+.panchasakha-heading{max-width:850px;margin:0 auto 32px;text-align:center}
+.panchasakha-heading h2{font-family:'Playfair Display',Georgia,serif;font-size:clamp(30px,4vw,48px);color:#18344b;margin:12px 0}
+.panchasakha-heading h2 em{color:#a77a42}
+.panchasakha-intro{font-size:15px;line-height:1.9;color:#596873;margin:12px auto;max-width:790px}
+.panchasakha-feature{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);background:#172f43;color:#fff;margin:34px 0 38px;overflow:hidden;border-radius:9px;box-shadow:0 18px 42px rgba(20,39,54,.13)}
+.panchasakha-feature>img{width:100%;height:100%;min-height:310px;max-height:430px;object-fit:cover}
+.panchasakha-feature>div{padding:clamp(24px,4vw,46px);align-self:center}
+.panchasakha-feature small{letter-spacing:2px;color:#e1bd83;font-size:10px;font-weight:700}
+.panchasakha-feature h3{font:600 clamp(25px,3vw,36px) 'Playfair Display',Georgia,serif;margin:14px 0}
+.panchasakha-feature p{line-height:1.8;color:#e4e9ed}
+.panchasakha-feature span{font-size:10px;color:#c2cbd1}
+.panchasakha-magazine-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}
+.panchasakha-magazine-card{background:#fff;border:1px solid #e6dfd4;box-shadow:0 9px 26px rgba(26,43,56,.06);overflow:hidden}
+.panchasakha-card-photo{height:320px;position:relative;overflow:hidden;background:#e9e0d2}
+.panchasakha-card-photo img{width:100%;height:100%;object-fit:cover;object-position:center 22%;filter:saturate(.92)}
+.panchasakha-card-photo:after{content:"";position:absolute;inset:45% 0 0;background:linear-gradient(transparent,rgba(12,27,39,.6))}
+.panchasakha-card-photo span{position:absolute;z-index:1;left:18px;bottom:15px;color:#fff;font-size:10px;letter-spacing:2px;font-weight:700}
+.photo-yasovanta img{object-position:center 22%}
+.photo-jagannath img{object-position:center 18%}
+.photo-balaram img{object-position:center 18%}
+.photo-achyutananda img{object-position:center 18%}
+.photo-ananta img{object-position:center 18%}
+.panchasakha-card-copy{padding:24px 25px 26px}
+.panchasakha-card-copy>small{font-size:10px;letter-spacing:1.4px;color:#a27640;font-weight:700}
+.panchasakha-card-copy h3{font-size:25px;color:#17354c;margin:11px 0 3px}
+.panchasakha-card-copy h4{font:600 15px 'Playfair Display',Georgia,serif;color:#9b713d;margin:0 0 15px}
+.panchasakha-card-copy p{font-size:13px;line-height:1.85;color:#53616b;margin:10px 0}
+.magazine-tag{border-top:1px solid #e9e1d6;margin-top:17px;padding-top:13px;color:#8b714e;font-size:9px;letter-spacing:1.2px;font-weight:700}
+.panchasakha-photo-credit{font-size:10px!important;line-height:1.5!important;color:#7b746b!important;margin:9px 0 0!important}.panchasakha-photo-credit a{color:#865d2e;text-decoration:underline}
+.panchasakha-sources{margin-top:28px;padding:16px 18px;background:#f5f1e9;color:#5d6871;font-size:12px;line-height:1.8}
+.panchasakha-sources a{color:#865d2e;text-decoration:underline}
+@media(max-width:720px){.home-search-section{padding:40px 5%}.home-search-form{gap:4px}.home-search-form button{padding:0 14px}.panchasakha-feature{grid-template-columns:1fr}.panchasakha-feature>img{min-height:230px;max-height:280px}.panchasakha-magazine-grid{grid-template-columns:1fr}.panchasakha-card-photo{height:250px}}
+</style>
+
 </head>
 <body>
+<div id="iksLoadingScreen" class="iks-loading-screen" role="status" aria-label="Loading IKS portal">
+    <div class="iks-loading-card">
+        <div class="iks-loading-brand">IKS</div>
+        <div class="iks-bouncing-dots" aria-hidden="true"><i></i><i></i><i></i></div>
+        <p>Preparing your learning space</p>
+    </div>
+</div>
+<a class="skip-link" href="#main-content">Skip to main content</a>
 <!-- UNIVERSITY TOP BAR -->
 <div class="top">
         ରେଭେନ୍ସା ବିଶ୍ୱବିଦ୍ୟାଳୟ · କଟକ, ଓଡ଼ିଶା
@@ -42,7 +111,22 @@
             ☰
         </button>
 </header>
-<main>
+<main id="main-content">
+
+<!-- HOMEPAGE-ONLY SEARCH -->
+<section class="home-search-section" id="homepage-search" aria-label="Search this website and Wikipedia">
+    <div class="home-search-inner">
+        <form class="home-search-form" id="homeSearchForm" role="search">
+            <label class="sr-only" for="homeSearchInput">Search this website and Wikipedia</label>
+            <input id="homeSearchInput" type="search" placeholder="Search this website and Wikipedia…" autocomplete="off">
+            <button type="submit" aria-label="Search this website and Wikipedia" title="Search this website and Wikipedia">
+                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 5 5"></path></svg>
+            </button>
+        </form>
+        <div class="home-search-results" id="homeSearchResults" aria-live="polite"></div>
+    </div>
+</section>
+
 <!-- HERO SECTION -->
 <section class="hero">
 <div>
@@ -172,6 +256,156 @@
 <p class="guruji-source">Sources: <a href="https://www.kriya.org/guru/paramahamsa-prajnanananda/EN" rel="noopener noreferrer" target="_blank">Kriya Yoga International – Official Biography</a> · <a href="https://www.prajnanamission.org/guru/paramahamsa-prajnanananda/en" rel="noopener noreferrer" target="_blank">Prajnana Mission</a></p>
 </div>
 </div>
+</section>
+
+<!-- PANCHASAKHA · FIVE SAINT-POETS OF ODISHA -->
+<section class="panchasakha-section wrap" id="panchasakha">
+    <div class="panchasakha-heading">
+        <small class="kicker">ODISHA'S LITERARY & SPIRITUAL HERITAGE</small>
+        <h2>ପଞ୍ଚସଖା <em>· The Panchasakha</em></h2>
+        <p class="panchasakha-intro" lang="or">
+            ପଞ୍ଚସଖା ଅର୍ଥାତ୍ ପାଞ୍ଚଜଣ ମହାନ ସନ୍ଥ-କବି। ପଞ୍ଚଦଶ ଓ ଷୋଡ଼ଶ ଶତାବ୍ଦୀରେ
+            ସେମାନେ ଓଡ଼ିଆ ଭାଷା, ଭକ୍ତି ସାହିତ୍ୟ, ଦର୍ଶନ ଓ ଜଗନ୍ନାଥ ସଂସ୍କୃତିକୁ
+            ସମୃଦ୍ଧ କରିଥିଲେ। ସେମାନଙ୍କ ରଚନା ଜ୍ଞାନକୁ ସାଧାରଣ ଲୋକଙ୍କ ନିକଟରେ
+            ପହଞ୍ଚାଇବାରେ ଗୁରୁତ୍ୱପୂର୍ଣ୍ଣ ଭୂମିକା ନେଇଥିଲା।
+        </p>
+        <p class="panchasakha-intro">
+            The Panchasakha, meaning “Five Friends”, were five influential saint-poets
+            of medieval Odisha. Their devotional, philosophical and literary works
+            helped shape Odia language, Jagannath culture and the wider spiritual
+            traditions of the region.
+        </p>
+    </div>
+
+    <div class="panchasakha-feature">
+        <img src="https://kalkiabatara.org/images/deities/panchasakha.jpg"
+             alt="Illustrative group depiction of the five Panchasakha saint-poets"
+             loading="lazy">
+        <div>
+            <small>THE FIVE FRIENDS · ପାଞ୍ଚ ମହାପୁରୁଷ</small>
+            <h3>Five voices. One lasting legacy.</h3>
+            <p lang="or">ଭକ୍ତି, ଜ୍ଞାନ, ସମାନତା ଓ ଆଧ୍ୟାତ୍ମିକ ଚିନ୍ତନର ଏକ ଅମୂଲ୍ୟ ପରମ୍ପରା।</p>
+            <p>A shared literary and spiritual legacy remembered across generations in Odisha.</p>
+            <span>Historical artistic depictions and photographs of statues; no verified lifetime photographs of these medieval poets are known.</span>
+        </div>
+    </div>
+
+    <div class="panchasakha-magazine-grid">
+        <article class="panchasakha-magazine-card">
+            <div class="panchasakha-card-photo photo-yasovanta">
+                <img src="https://commons.wikimedia.org/wiki/Special:FilePath/Jasobanta_Dasa.jpg" alt="Painting of the medieval Odia saint-poet Jasobanta Dasa, based on existing depictions" loading="lazy">
+                <span>01 · THE POET</span>
+            </div>
+            <div class="panchasakha-card-copy">
+                <small>ଓଡ଼ିଆ ଭକ୍ତି ସାହିତ୍ୟ · ODIA DEVOTIONAL LITERATURE</small>
+                <h3>ଯଶୋବନ୍ତ ଦାସ</h3>
+                <h4>Yasovanta (Jasobanta) Das</h4>
+                <p lang="or">ଯଶୋବନ୍ତ ଦାସ ପଞ୍ଚସଖାଙ୍କ ମଧ୍ୟରୁ ଜଣେ ପ୍ରମୁଖ ସନ୍ଥ-କବି। ତାଙ୍କ ରଚନାରେ ଭକ୍ତି, ଆଧ୍ୟାତ୍ମିକ ଅନୁଭୂତି ଓ ଈଶ୍ୱର ପ୍ରେମର ଭାବ ପ୍ରକାଶ ପାଇଥାଏ। ଓଡ଼ିଆ ଭକ୍ତି ପରମ୍ପରାରେ ତାଙ୍କର ଏକ ସ୍ୱତନ୍ତ୍ର ସ୍ଥାନ ରହିଛି।</p>
+                <p>Yasovanta Das was one of the five saint-poets whose writings enriched Odisha’s devotional tradition. He is especially associated with deep devotional feeling and spiritual insight.</p>
+                <div class="magazine-tag">PANCHASAKHA · 15TH–16TH CENTURY TRADITION</div>
+                <p class="panchasakha-photo-credit">Image: <a href="https://commons.wikimedia.org/wiki/File:Jasobanta_Dasa.jpg" target="_blank" rel="noopener noreferrer">Prateek Pattanaik · Wikimedia Commons · CC BY-SA 4.0</a></p>
+            </div>
+        </article>
+
+        <article class="panchasakha-magazine-card">
+            <div class="panchasakha-card-photo photo-jagannath">
+                <img src="https://commons.wikimedia.org/wiki/Special:FilePath/Atibadi_Jagannatha_Dasa_(cropped).jpg" alt="Idol of Atibadi Jagannatha Dasa at Bada Odia Matha in Puri" loading="lazy">
+                <span>02 · THE BHAGABATA</span>
+            </div>
+            <div class="panchasakha-card-copy">
+                <small>ଓଡ଼ିଆ ଭାଗବତ · ODIA BHAGABATA</small>
+                <h3>ଜଗନ୍ନାଥ ଦାସ</h3>
+                <h4>Jagannath Das</h4>
+                <p lang="or">ଜଗନ୍ନାଥ ଦାସ ଓଡ଼ିଆ ଭାଗବତର ରଚୟିତା ଭାବେ ପରିଚିତ। ସରଳ ଓଡ଼ିଆ ଭାଷାରେ ଭାଗବତର ଭାବ ଓ ଦର୍ଶନକୁ ଲୋକମାନଙ୍କ ନିକଟରେ ପହଞ୍ଚାଇ ସେ ଓଡ଼ିଆ ଘରେ ଘରେ ଆଧ୍ୟାତ୍ମିକ ସାହିତ୍ୟର ପରମ୍ପରାକୁ ସମୃଦ୍ଧ କରିଥିଲେ।</p>
+                <p>Jagannath Das is celebrated as the author of the Odia Bhagabata. His accessible Odia rendering made important devotional and philosophical ideas familiar to generations of readers.</p>
+                <div class="magazine-tag">NOTABLE WORK · ODIA BHAGABATA</div>
+                <p class="panchasakha-photo-credit">Image: <a href="https://commons.wikimedia.org/wiki/File:Atibadi_Jagannatha_Dasa_(cropped).jpg" target="_blank" rel="noopener noreferrer">Prateek Pattanaik · Wikimedia Commons · CC BY-SA 4.0</a></p>
+            </div>
+        </article>
+
+        <article class="panchasakha-magazine-card">
+            <div class="panchasakha-card-photo photo-balaram">
+                <img src="https://commons.wikimedia.org/wiki/Special:FilePath/Balarama_Dasa.jpg" alt="Statue of 15th-century Odia poet Balarama Dasa in Bhubaneswar" loading="lazy">
+                <span>03 · THE RAMAYANA POET</span>
+            </div>
+            <div class="panchasakha-card-copy">
+                <small>ରାମାୟଣ ପରମ୍ପରା · RAMAYANA TRADITION</small>
+                <h3>ବଳରାମ ଦାସ</h3>
+                <h4>Balaram Das</h4>
+                <p lang="or">ବଳରାମ ଦାସ ପଞ୍ଚସଖାଙ୍କ ଜଣେ ପ୍ରମୁଖ କବି। ତାଙ୍କ ନାମ ସହିତ ଜଗମୋହନ ରାମାୟଣ ଓ ଲକ୍ଷ୍ମୀ ପୁରାଣ ଭଳି ଗୁରୁତ୍ୱପୂର୍ଣ୍ଣ ରଚନା ଜଡ଼ିତ। ତାଙ୍କ ସାହିତ୍ୟ ଓଡ଼ିଆ ଭାଷାରେ ଧାର୍ମିକ କଥା ଓ ନୀତିଚିନ୍ତାକୁ ଲୋକପ୍ରିୟ କରିଥିଲା।</p>
+                <p>Balaram Das is associated with the Jagamohana (Dandi) Ramayana and the Lakshmi Purana. His works are an important part of Odisha’s devotional and literary heritage.</p>
+                <div class="magazine-tag">NOTABLE WORKS · JAGAMOHANA RAMAYANA, LAKSHMI PURANA</div>
+                <p class="panchasakha-photo-credit">Image: <a href="https://commons.wikimedia.org/wiki/File:Balarama_Dasa.jpg" target="_blank" rel="noopener noreferrer">Prateek Pattanaik · Wikimedia Commons · CC BY-SA 4.0</a></p>
+            </div>
+        </article>
+
+        <article class="panchasakha-magazine-card">
+            <div class="panchasakha-card-photo photo-achyutananda">
+                <img src="https://commons.wikimedia.org/wiki/Special:FilePath/Achyutananda.png" alt="Sketch of 15th-century Odia saint-poet Achyutananda Das based on descriptions and popular depictions" loading="lazy">
+                <span>04 · THE MYSTIC</span>
+            </div>
+            <div class="panchasakha-card-copy">
+                <small>ଶୂନ୍ୟ ଦର୍ଶନ · PHILOSOPHICAL TRADITION</small>
+                <h3>ଅଚ୍ୟୁତାନନ୍ଦ ଦାସ</h3>
+                <h4>Achyutananda Das</h4>
+                <p lang="or">ଅଚ୍ୟୁତାନନ୍ଦ ଦାସ ମହାପୁରୁଷ ଭାବେ ସମ୍ମାନିତ। ତାଙ୍କ ସହିତ ଶୂନ୍ୟ ସଂହିତା, ହରିବଂଶ ଓ ମାଳିକା ପରମ୍ପରା ଜଡ଼ିତ। ତାଙ୍କ ରଚନାରେ ଯୋଗ, ଦର୍ଶନ, ଆତ୍ମଜ୍ଞାନ ଓ ଆଧ୍ୟାତ୍ମିକ ଚିନ୍ତନର ଗଭୀରତା ଦେଖିବାକୁ ମିଳେ।</p>
+                <p>Achyutananda Das, revered as Mahapurusha, is associated with works including the Shunya Samhita and Harivamsa, as well as the Malika tradition. His writings explore spiritual philosophy and yogic ideas.</p>
+                <div class="magazine-tag">NOTABLE TRADITIONS · SHUNYA SAMHITA, MALIKA</div>
+                <p class="panchasakha-photo-credit">Image: <a href="https://commons.wikimedia.org/wiki/File:Achyutananda.png" target="_blank" rel="noopener noreferrer">Prateek Pattanaik · Wikimedia Commons · CC BY-SA 4.0</a></p>
+            </div>
+        </article>
+
+        <article class="panchasakha-magazine-card">
+            <div class="panchasakha-card-photo photo-ananta">
+                <img src="https://commons.wikimedia.org/wiki/Special:FilePath/Shishu_Ananta_Dasa_(cropped).jpg" alt="Statue of Panchasakha poet Ananta Das at his birthplace" loading="lazy">
+                <span>05 · THE FIFTH FRIEND</span>
+            </div>
+            <div class="panchasakha-card-copy">
+                <small>ଭକ୍ତି ଓ ଜ୍ଞାନ · DEVOTION & KNOWLEDGE</small>
+                <h3>ଅନନ୍ତ ଦାସ</h3>
+                <h4>Ananta Das</h4>
+                <p lang="or">ଅନନ୍ତ ଦାସ ପଞ୍ଚସଖାଙ୍କ ପଞ୍ଚମ ସନ୍ଥ-କବି। ପଞ୍ଚସଖା ପରମ୍ପରାରେ ତାଙ୍କର ସ୍ଥାନ ଗୁରୁତ୍ୱପୂର୍ଣ୍ଣ। ଭକ୍ତି, ଆଧ୍ୟାତ୍ମିକ ଚିନ୍ତନ ଓ ଜ୍ଞାନମୂଳକ ରଚନା ମାଧ୍ୟମରେ ସେ ଓଡ଼ିଶାର ଧାର୍ମିକ ସାହିତ୍ୟକୁ ସମୃଦ୍ଧ କରିଥିଲେ।</p>
+                <p>Ananta Das completes the traditional group of five. He is remembered as a contributor to Odisha’s devotional and spiritual literature.</p>
+                <div class="magazine-tag">PANCHASAKHA · THE FIVE SAINT-POETS</div>
+                <p class="panchasakha-photo-credit">Image: <a href="https://commons.wikimedia.org/wiki/File:Shishu_Ananta_Dasa_(cropped).jpg" target="_blank" rel="noopener noreferrer">Prateek Pattanaik · Wikimedia Commons · CC BY-SA 4.0</a></p>
+            </div>
+        </article>
+    </div>
+
+    <div class="panchasakha-sources">
+        <strong>Further reading / ଅଧିକ ପଢ଼ନ୍ତୁ:</strong>
+        <a href="https://magazines.odisha.gov.in/Orissareview/2014/Jun/engpdf/june_or_2014.pdf" target="_blank" rel="noopener noreferrer">Odisha Review – “Chaitanya's Panchasakha and Lord Jagannath”</a>
+        <span> · </span>
+        <a href="https://magazines.odisha.gov.in/orissaannualreference/ORA-2017/pdf/Entire_ORA_2017.pdf" target="_blank" rel="noopener noreferrer">Odisha Reference Annual – Panchasakha</a>
+    </div>
+</section>
+
+<!-- PRACHI RIVER: HISTORY, LORE AND HERITAGE -->
+<section class="prachi-section wrap" id="prachi-river">
+    <small class="kicker">ODISHA'S RIVER HERITAGE</small>
+    <div class="prachi-card">
+        <div class="prachi-photo">
+            <figure>
+                <img src="https://upload.wikimedia.org/wikipedia/commons/0/09/Origin_of_Prachi_river.jpg" alt="The origin channel of the Prachi River near the Kushabhadra river in Odisha" loading="lazy"/>
+                <figcaption>Origin of the Prachi River from the Kushabhadra system · Photo: Soumendra Kumar Sahoo, CC BY-SA 4.0</figcaption>
+            </figure>
+        </div>
+        <div class="prachi-copy">
+            <h2>The Prachi River: History, Myth and Living Heritage</h2>
+            <p class="prachi-intro">The Prachi is a small coastal river of Odisha, but its valley preserves an unusually rich record of sacred traditions, settlements, sculpture and temple architecture. It is often remembered as the <em>Eastern Saraswati</em>, a name that expresses its cultural and spiritual importance.</p>
+            <h3>Geography and the ancient river route</h3>
+            <p>The Prachi belongs to the Mahanadi river system and rises from a channel associated with the Kushabhadra near the Phulnakhara region. It travels east and south-east through parts of present-day Cuttack, Khordha and Puri districts, passing near places such as Niali, Nimapara and Kakatpur before reaching the Bay of Bengal coast. Published accounts give different lengths because they describe different branches and historical channels; it is commonly described as a relatively short river of roughly 50–60 kilometres in its present course.</p>
+            <h3>Mythological traditions and sacred memory</h3>
+            <p>In local religious tradition, the river is praised in the <em>Prachi Mahatmya</em>, associated with the Uttarakhanda of the <em>Padma Purana</em>. The text and oral traditions present Prachi as an exceptionally sacred river; some tellings describe it as an elder sister of the Ganga. The name is also popularly connected with <em>prachina</em>, meaning ancient, while other explanations connect it with the eastern direction. These are traditional and textual interpretations, not conclusions established by modern historical linguistics.</p>
+            <p>Local stories also connect the river with sages, pilgrimage sites and the worship of Madhava. One tradition tells of the sage Mudgala finding an image of Madhava near the river after being unable to bring an image back from a distant journey. Another local account says that stone for the Konark Sun Temple was carried by boats along the Prachi. Such stories preserve the community's memory of the river as a sacred and once-useful waterway; they should be read as traditions unless independently confirmed by archaeological evidence.</p>
+            <h3>Archaeology, temples and many faiths</h3>
+            <p>Archaeological and art-historical studies describe the Prachi Valley as a meeting place of Jainism, Buddhism, Shaivism, Shaktism, Tantric practices and Vaishnavism. Sculptures and shrines along the valley show that these traditions existed in the same wider cultural landscape and influenced its artistic life. The region was connected with several ruling houses over time, including the Bhaumakaras, Somavamsis, Eastern Gangas and Suryavamsi Gajapatis. Many surviving temples and monuments are broadly dated from the early medieval period through the later medieval centuries; each monument needs its own evidence-based date.</p>
+            <p>Important heritage places include the Varahi temple at Chaurasi, the Swapnesvara shrine at Adaspur, Nilakanthesvara at Nilakanthapur, and temples around Niali, Madhava and Kakatpur. The Varahi temple at Chaurasi is especially notable for its distinctive khakhara-style architecture and its image of the goddess Varahi. The valley is also associated with Kenduli, traditionally identified as the birthplace of the poet Jayadeva, author of the <em>Gita Govinda</em>; the exact historical details of poet biographies are discussed by scholars.</p>
+            <h3>River conservation and why it matters</h3>
+            <p>Reports describe the Prachi as having lost much of its former flow in places because of changes to channels, embankments, road construction, encroachment and reduced water movement. It may appear as a narrow stream for much of the year and expand during the monsoon. Protecting its wetlands, banks, archaeological sites and water channels is therefore both an environmental responsibility and a way to preserve Odisha's cultural memory.</p>
+            <p class="prachi-source">Further reading: <a href="https://magazines.odisha.gov.in/Orissareview/2012/July/engpdf/71-83.pdf" target="_blank" rel="noopener noreferrer">Odisha Review: Archaeological Vestiges of Monasteries in the Prachi Valley</a> · <a href="https://magazines.odisha.gov.in/Orissareview/jun2005/engpdf/or_eng_pdf_2005.pdf" target="_blank" rel="noopener noreferrer">Odisha Review: The Cultural Synthesis of Prachi Valley</a> · <a href="https://www.asipuricircle.in/monuments" target="_blank" rel="noopener noreferrer">ASI Purī Circle: Monuments</a> · <a href="https://commons.wikimedia.org/wiki/File:Origin_of_Prachi_river.jpg" target="_blank" rel="noopener noreferrer">Photo source and CC BY-SA 4.0 licence</a>.</p>
+        </div>
+    </div>
 </section>
 <!-- ABOUT IKS -->
 <section class="wrap" id="about">
@@ -370,6 +604,7 @@
 <option value="student">Student</option>
 <option value="faculty">Faculty</option>
 <option value="guest">Guest</option>
+<option value="hod">HOD</option>
 <option value="admin">Admin</option>
 </select>
 </label>
@@ -400,6 +635,181 @@
 </div>
 </section>
 <!-- LOAD APPLICATION JAVASCRIPT ONLY ONCE -->
-<script defer="" src="/app.js"></script>
+<script defer="" src="/app.js?v=ruiks-whatsapp-chat-20261208"></script>
+
+<script id="homepage-only-search-script">
+(function () {
+    const form = document.getElementById('homeSearchForm');
+    const input = document.getElementById('homeSearchInput');
+    const results = document.getElementById('homeSearchResults');
+    const main = document.getElementById('main-content');
+    if (!form || !input || !results || !main) return;
+
+    let activeRequest = 0;
+
+    function normalize(value) {
+        return (value || '').toLocaleLowerCase().replace(/\s+/g, ' ').trim();
+    }
+
+    function addHeading(text) {
+        const heading = document.createElement('h3');
+        heading.className = 'home-search-group-title';
+        heading.textContent = text;
+        results.appendChild(heading);
+    }
+
+    function addMessage(text) {
+        const message = document.createElement('p');
+        message.className = 'home-search-empty';
+        message.textContent = text;
+        results.appendChild(message);
+    }
+
+    function clearSearch() {
+        activeRequest++;
+        input.value = '';
+        results.replaceChildren();
+    }
+
+    function searchHomepage(query) {
+        const terms = normalize(query).split(' ').filter(Boolean);
+        const sections = Array.from(main.querySelectorAll(':scope > section'))
+            .filter(section => section.id !== 'homepage-search' && !section.closest('#dashboard'));
+
+        const matches = sections.map((section, index) => {
+            const text = (section.innerText || section.textContent || '').replace(/\s+/g, ' ').trim();
+            const normalizedText = normalize(text);
+            const matched = terms.every(term => normalizedText.includes(term));
+            if (!matched || !text) return null;
+
+            const heading = section.querySelector('h1, h2, h3, h4');
+            const title = heading ? heading.textContent.trim() : (section.getAttribute('aria-label') || 'Homepage information');
+            if (!section.id) section.id = 'homepage-search-section-' + index;
+
+            const firstTermPosition = normalizedText.indexOf(terms[0]);
+            const start = Math.max(0, firstTermPosition - 90);
+            const snippet = (start > 0 ? '…' : '') + text.slice(start, start + 220) + (start + 220 < text.length ? '…' : '');
+            return { section, title, snippet };
+        }).filter(Boolean).slice(0, 8);
+
+        addHeading('On this website');
+        if (!matches.length) {
+            addMessage('No matching information was found on this homepage.');
+        } else {
+            matches.forEach(match => {
+                const link = document.createElement('a');
+                link.className = 'home-search-result';
+                link.href = '#' + match.section.id;
+                const source = document.createElement('small');
+                source.textContent = 'Ravenshaw University IKS · Homepage';
+                const title = document.createElement('strong');
+                title.textContent = match.title;
+                const snippet = document.createElement('span');
+                snippet.textContent = match.snippet;
+                link.append(source, title, snippet);
+                link.addEventListener('click', clearSearch, { once: true });
+                results.appendChild(link);
+            });
+        }
+    }
+
+    async function searchWikipedia(query, requestId) {
+        addHeading('Wikipedia');
+        const loading = document.createElement('p');
+        loading.className = 'home-search-empty';
+        loading.textContent = 'Searching Wikipedia…';
+        results.appendChild(loading);
+
+        try {
+            const params = new URLSearchParams({
+                action: 'query', list: 'search', srsearch: query,
+                format: 'json', formatversion: '2', utf8: '1', origin: '*', srlimit: '8'
+            });
+            const response = await fetch('https://en.wikipedia.org/w/api.php?' + params.toString());
+            if (!response.ok) throw new Error('Wikipedia search is temporarily unavailable.');
+            const data = await response.json();
+            if (requestId !== activeRequest) return;
+
+            loading.remove();
+            const matches = data && data.query && Array.isArray(data.query.search) ? data.query.search : [];
+            if (!matches.length) {
+                addMessage('No related Wikipedia articles found. Try another keyword.');
+                return;
+            }
+
+            matches.forEach(item => {
+                const link = document.createElement('a');
+                link.className = 'home-search-result';
+                link.href = 'https://en.wikipedia.org/?curid=' + encodeURIComponent(item.pageid);
+                const domain = document.createElement('small');
+                domain.textContent = 'en.wikipedia.org';
+                const title = document.createElement('strong');
+                title.textContent = item.title;
+                const snippet = document.createElement('span');
+                const temporary = document.createElement('div');
+                temporary.innerHTML = item.snippet || '';
+                snippet.textContent = (temporary.textContent || '').replace(/\s+/g, ' ').trim();
+                link.append(domain, title, snippet);
+                link.addEventListener('click', clearSearch, { once: true });
+                results.appendChild(link);
+            });
+        } catch (error) {
+            if (requestId !== activeRequest) return;
+            loading.textContent = 'Wikipedia search is temporarily unavailable. Your website search results are still available.';
+        }
+    }
+
+    // Clear all displayed results immediately when the search field is emptied.
+    input.addEventListener('input', () => {
+        if (!input.value.trim()) {
+            activeRequest++;
+            results.replaceChildren();
+        }
+    });
+
+    form.addEventListener('submit', event => {
+        event.preventDefault();
+        const query = input.value.trim();
+        if (!query) {
+            clearSearch();
+            return;
+        }
+        const requestId = ++activeRequest;
+        results.replaceChildren();
+        searchHomepage(query);
+        searchWikipedia(query, requestId);
+    });
+
+    // Returning to the homepage with the browser Back button always restores
+    // the original empty search box and hides the previous results.
+    window.addEventListener('pageshow', event => {
+        if (event.persisted) clearSearch();
+    });
+    window.addEventListener('popstate', clearSearch);
+    window.addEventListener('pagehide', () => {
+        activeRequest++;
+        input.value = '';
+        results.replaceChildren();
+    });
+})();
+</script>
+<style>
+.homepage-search-highlight{outline:3px solid #c69a5b;outline-offset:5px;transition:outline-color .3s}
+</style>
+
+
+<script>
+(() => {
+    const screen = document.getElementById('iksLoadingScreen');
+    if (!screen) return;
+    const dismiss = () => {
+        screen.classList.add('iks-loading-hidden');
+        window.setTimeout(() => screen.remove(), 550);
+    };
+    if (document.readyState === 'complete') dismiss();
+    else window.addEventListener('load', dismiss, { once: true });
+    window.setTimeout(dismiss, 4500);
+})();
+</script>
 </body>
 </html>
